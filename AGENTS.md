@@ -38,7 +38,8 @@ bun packages/nuekit/src/cli.js --help
 ```
 
 - Install this source globally: `cd packages/nuekit && bun link`, then `nue3`.
-- A global `nue` may be an older release; do not treat it as the source of truth.
+- Verify the fork: `nue3 -v` should print `3.0.0-beta-tad17`. A global `nue` may be the
+  abandoned 2.x install (`2.1.1-beta.3`) and will not have newer options such as `--serve`.
 - Tests: `bun install && bun test`. Focused: `bun test packages/<pkg>/test`.
 
 ## Already fixed in this fork — do not "fix" again

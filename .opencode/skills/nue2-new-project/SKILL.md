@@ -26,6 +26,10 @@ Fork location used below: `d:/projects/nue2/nue2`. Adjust if it moves.
   `bun d:/projects/nue2/nue2/packages/nuekit/src/cli.js -v`.
 
 - Make sure a global `nue` is not an old upstream install. Prefer `nue3` from this fork.
+- Troubleshooting: if a newer option is missing (for example `--serve`), check which
+  binary is running. `nue -v` may report `2.1.1-beta.3` (old global upstream); `nue3 -v`
+  should report `3.0.0-beta-tad17`. If `nue3` is missing, run `bun link` in
+  `packages/nuekit`.
 
 ## 1. Choose the starting template
 
