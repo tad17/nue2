@@ -14,10 +14,10 @@
       "version": "0.2.5",
     },
     "packages/nuekit": {
-      "name": "nuekit",
-      "version": "2.0.0-beta.2",
+      "name": "nue3-kit",
+      "version": "3.0.0-beta-tad17",
       "bin": {
-        "nue": "./src/cli.js",
+        "nue3": "./src/cli.js",
       },
       "dependencies": {
         "nue-edgeserver": "^0.1.0",
@@ -57,9 +57,9 @@
 
     "nue-glow": ["nue-glow@workspace:packages/nueglow"],
 
-    "nuedom": ["nuedom@workspace:packages/nuedom"],
+    "nue3-kit": ["nue3-kit@workspace:packages/nuekit"],
 
-    "nuekit": ["nuekit@workspace:packages/nuekit"],
+    "nuedom": ["nuedom@workspace:packages/nuedom"],
 
     "nuemark": ["nuemark@workspace:packages/nuemark"],
 
