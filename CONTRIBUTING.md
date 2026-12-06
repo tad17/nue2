@@ -11,7 +11,7 @@ cd nue2
 bun install
 ```
 
-Requires Bun `>= 1.2.2` (tested with `1.4.4`).
+Requires Bun `>= 1.4.4` (the root test scripts use `--isolate`).
 
 ## Workflow
 

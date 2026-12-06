@@ -9,7 +9,7 @@ component lifecycle. HTML is the component model; JavaScript stays in plain modu
 
 ## Requirements
 
-- [Bun](https://bun.sh) `>= 1.2.2` (tested with `1.4.4`)
+- [Bun](https://bun.sh) `>= 1.4.4` (the test runner uses `--isolate`)
 - Node.js `>= 20` only for packages that still ship Jest-based scripts
 
 ## Quick start from this checkout
