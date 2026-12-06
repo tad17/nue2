@@ -14,7 +14,7 @@ Fork of `nuejs/nue`, maintained as `tad17/nue2`. Bun monorepo (`packages/*`):
 | `packages/nuestate` | `nuestate` |
 | `packages/nueyaml` | `nueyaml` |
 
-Upstream `nuejs/nue` is effectively abandoned; this fork is authoritative. `nue create`
+Upstream `nuejs/nue` is effectively abandoned; this fork is authoritative. `nue3 create`
 defaults to the upstream template URL — always pass the fork's local `packages/templates`
 directory (see the `nue2-new-project` skill).
 
@@ -40,7 +40,9 @@ bun packages/nuekit/src/cli.js --help
 - Install this source globally: `cd packages/nuekit && bun link`, then `nue3`.
 - Verify the fork: `nue3 -v` should print `3.0.0-beta-tad17`. A global `nue` may be the
   abandoned 2.x install (`2.1.1-beta.3`) and will not have newer options such as `--serve`.
-- Tests: `bun install && bun test`. Focused: `bun test packages/<pkg>/test`.
+- Tests: `bun install && bun test --isolate`. Focused: `bun test --isolate packages/<pkg>/test`.
+  Each package also has `bun run test` (isolated). Bun `>= 1.4.4` is required for
+  the root test scripts.
 
 ## Already fixed in this fork — do not "fix" again
 

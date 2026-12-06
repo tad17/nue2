@@ -25,7 +25,7 @@ Scale up with a focused design system for larger teams, client work, or any proj
 
 
 ```bash
-nue create full
+nue3 create full
 ```
 
 This creates a complete design system in `@shared/design/`:

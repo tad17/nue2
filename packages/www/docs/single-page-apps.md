@@ -7,7 +7,7 @@ Single-page applications (SPAs) in Nue are dynamic web apps that run entirely in
 Create a SPA template to see how client-side applications work:
 
 ```bash
-nue create spa
+nue3 create spa
 ```
 
 This generates a complete SPA structure:
@@ -317,7 +317,7 @@ This gives you client-side routing and URL-based state in a fraction of the code
 The patterns you've learned here scale to enterprise-grade applications. To see more advanced implementations:
 
 ```bash
-nue create full
+nue3 create full
 ```
 
 The full template demonstrates how these basic concepts extend to complex real-world scenarios:

@@ -6,17 +6,17 @@ Install, create, develop:
 # Install Bun 1.2+ (if you don't have it yet)
 curl -fsSL https://bun.sh/install | bash
 
-# Install Nuekit globally
-bun install --global nuekit
+# Install nue3-kit globally
+bun install --global nue3-kit
 
 # Create your first project
-nue create blog    # or minimal, spa, full
+nue3 create blog    # or minimal, spa, full
 ```
 
 Start developing:
 
 ```bash
-nue dev    # Starts serving at http://localhost:4000
+nue3 dev    # Starts serving at http://localhost:4000
 ```
 
 ## Template types
@@ -31,10 +31,10 @@ nue dev    # Starts serving at http://localhost:4000
 
 
 ## Upgrading
-Update the global nue command to the newest version:
+Update the global nue3 command to the newest version:
 
 ```
-bun install --global nuekit@latest
+bun install --global nue3-kit@latest
 ```
 
 
@@ -42,22 +42,22 @@ bun install --global nuekit@latest
 Nue 2.0 is not backwards compatible with the previous version. The safest upgrade path is to install locally in your project:
 
 ```bash
-bun install --global nuekit@latest
+bun install --global nue3-kit@latest
 ```
 
 Run commands with `bunx`:
 
 ```bash
 touch index.html
-bunx nue serve
-bunx nue build
+bunx nue3-kit serve
+bunx nue3-kit build
 ```
 
 This approach lets you test the new version without breaking anything. Once you've migrated all projects, switch to global installation:
 
 ```bash
-bun remove --global nuekit
-bun install --global nuekit@latest
+bun remove --global nue3-kit
+bun install --global nue3-kit@latest
 ```
 
 
@@ -78,6 +78,6 @@ While Node support would be convenient, Bun-only is what enables Nue's extreme p
 
 
 ## Why --global?
-Nue works like UNIX tools: `grep`, `sort`, or `git`. Just create an empty directory, add `index.html`, and run `nue`.
+Nue works like UNIX tools: `grep`, `sort`, or `git`. Just create an empty directory, add `index.html`, and run `nue3`.
 
 

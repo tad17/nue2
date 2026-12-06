@@ -18,7 +18,7 @@ global.yaml       # Shared configuration
 Develop all sites with global hot reloading:
 
 ```sh
-nue dev --all
+nue3 dev --all
 
 acme.org      → http://localhost:4000
 app.acme.com  → http://localhost:4001
@@ -32,9 +32,12 @@ Edit a shared component and watch it update across all running sites. Change the
 ## Deployments
 Deploy your multi-site setup directly to cloud:
 
+> **Planned:** the `push` command is not part of the current CLI yet. The
+> examples below describe the intended workflow.
+
 ```sh
 # Push all sites (only changed files)
-nue push --all
+nue3 push --all
 
 →  app.acme.com   5 files    [220ms]
 →  blog.acme.com  12 files   [200ms]
@@ -49,20 +52,20 @@ Create a professional website instantly from a template:
 
 ```sh
 # Early-stage startup with Miesian design language
-nue create mvp --design mies
+nue3 create mvp --design mies
 
 # Full startup template with Ramsian principles
-nue create startup --design rams
+nue3 create startup --design rams
 
 # Blog template with Muriel (Cooper) inspired design
-nue create blog --design muriel
+nue3 create blog --design muriel
 ```
 
 Templates work seamlessly with multi-site deployment:
 
 ```sh
 # Push your new system
-nue push --all
+nue3 push --all
 ```
 
 ## Analytics application

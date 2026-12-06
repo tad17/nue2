@@ -6,7 +6,7 @@ Websites are content-driven applications where information comes first. Blogs, d
 Let's start with the the simplest of websites:
 
 ```bash
-nue create blog
+nue3 create blog
 ```
 
 This generates a content-focused file structure:

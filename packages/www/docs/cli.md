@@ -5,24 +5,24 @@ Nuekit provides a simple command line interface for developing and building webs
 ## Installation
 
 ```bash
-bun install --global nuekit
+bun install --global nue3-kit
 ```
 
-The `nue` command becomes available globally after installation.
+The `nue3` command becomes available globally after installation.
 
 ## Basic usage
 
 ```bash
-nue [command] [options] [file_matches]
+nue3 [command] [options] [file_matches]
 ```
 
 If no command is specified, `dev` is used by default:
 
 ```bash
-nue                    # same as "nue dev"
-nue --port 8080        # serve on port 8080 (default 4000)
-nue build              # build production site
-nue preview            # preview built site
+nue3                    # same as "nue3 dev"
+nue3 --port 8080        # serve on port 8080 (default 4000)
+nue3 build              # build production site
+nue3 preview            # preview built site
 ```
 
 ## Commands
@@ -31,10 +31,10 @@ nue preview            # preview built site
 Start the development server with hot reloading:
 
 ```bash
-nue dev
-nue serve              # alias to dev
-nue                    # short alias
-nue --port 8080        # serve on specific port
+nue3 dev
+nue3 serve              # alias to dev
+nue3                    # short alias
+nue3 --port 8080        # serve on specific port
 ```
 
 The development server starts at http://localhost:4000 (by default)
@@ -44,10 +44,10 @@ The development server starts at http://localhost:4000 (by default)
 Build the production site:
 
 ```bash
-nue build              # build entire site
-nue build --clean      # clean output directory first
-nue build --dry-run    # show what would be built
-nue build --init       # build Nue runtime files (rare need)
+nue3 build              # build entire site
+nue3 build --clean      # clean output directory first
+nue3 build --dry-run    # show what would be built
+nue3 build --init       # build Nue runtime files (rare need)
 ```
 
 Built files go to the `.dist` directory by default.
@@ -57,8 +57,8 @@ Built files go to the `.dist` directory by default.
 Preview the production build locally:
 
 ```bash
-nue preview              # preview on default port (4000)
-nue preview --port 8080  # preview on specific port
+nue3 preview              # preview on default port (4000)
+nue3 preview --port 8080  # preview on specific port
 ```
 
 This serves the built files from `.dist` directory.
@@ -69,10 +69,10 @@ Create a new project from a starter template:
 
 ```bash
 # minimal, blog, spa, or full
-nue create blog
+nue3 create blog
 ```
 
-This extracts a downloaded template to a new directory. Issue `nue` from the directory and the newly created site is served at http://localhost:4000
+This extracts a downloaded template to a new directory. Issue `nue3` from the directory and the newly created site is served at http://localhost:4000
 
 
 ## Global options
@@ -82,8 +82,8 @@ This extracts a downloaded template to a new directory. Issue `nue` from the dir
 Set the port for serve or preview:
 
 ```bash
-nue --port 3000        # serve on port 3000
-nue preview --port 8080 # preview on port 8080
+nue3 --port 3000        # serve on port 3000
+nue3 preview --port 8080 # preview on port 8080
 ```
 
 ### -h, --help
@@ -91,8 +91,8 @@ nue preview --port 8080 # preview on port 8080
 Show help information:
 
 ```bash
-nue --help
-nue -h
+nue3 --help
+nue3 -h
 ```
 
 ### -v, --version
@@ -100,8 +100,8 @@ nue -h
 Show version information:
 
 ```bash
-nue --version
-nue -v
+nue3 --version
+nue3 -v
 ```
 
 Displays both Nue and Bun versions.
@@ -111,7 +111,7 @@ Displays both Nue and Bun versions.
 Suppress output messages:
 
 ```bash
-nue build --silent     # build without progress messages
+nue3 build --silent     # build without progress messages
 ```
 
 ### --verbose
@@ -119,7 +119,7 @@ nue build --silent     # build without progress messages
 Show detailed output:
 
 ```bash
-nue build --verbose    # detailed build information
+nue3 build --verbose    # detailed build information
 ```
 
 ## Build options
@@ -129,7 +129,7 @@ nue build --verbose    # detailed build information
 Show what would be built without actually building:
 
 ```bash
-nue build --dry-run    # preview build process
+nue3 build --dry-run    # preview build process
 ```
 
 Useful for testing build configuration.
@@ -139,7 +139,7 @@ Useful for testing build configuration.
 Build Nue runtime files to `.dist/@nue` directory:
 
 ```bash
-nue build --init
+nue3 build --init
 ```
 
 This creates the minified JavaScript files needed for client-side functionality. This is done automatically on the first build, or if the Nue version changes. This is mostly for the developers of Nue so you rarely need to do this.
@@ -149,7 +149,7 @@ This creates the minified JavaScript files needed for client-side functionality.
 Clean the output directory before building:
 
 ```bash
-nue build --clean      # remove .dist then build
+nue3 build --clean      # remove .dist then build
 ```
 
 ## File matching
@@ -157,9 +157,9 @@ nue build --clean      # remove .dist then build
 Target specific file types by adding patterns:
 
 ```bash
-nue build .md          # build only Markdown files
-nue build .css .js     # build CSS and JavaScript files
-nue .html              # serve only HTML files
+nue3 build .md          # build only Markdown files
+nue3 build .css .js     # build CSS and JavaScript files
+nue3 .html              # serve only HTML files
 ```
 
 Patterns match file extensions. Multiple patterns are combined with OR logic.
@@ -168,16 +168,16 @@ Patterns match file extensions. Multiple patterns are combined with OR logic.
 
 ```bash
 # Build only content files
-nue build .md .yaml
+nue3 build .md .yaml
 
 # Serve only stylesheets
-nue .css
+nue3 .css
 
 # Build everything except specific types
-nue build --verbose
+nue3 build --verbose
 
 # Preview with custom port
-nue preview --port 5000
+nue3 preview --port 5000
 ```
 
 ## Configuration
@@ -188,27 +188,27 @@ The CLI reads configuration from `site.yaml`. See [Configuration reference](/doc
 
 ### Command not found
 
-If `nue` command is not found after installation:
+If `nue3` command is not found after installation:
 
 ```bash
 # Check if Bun is in PATH
 which bun
 
 # Install globally
-bun install --global nuekit
+bun install --global nue3-kit
 ```
 
 ### Permission denied
 On some systems you may need to make the binary executable:
 
 ```bash
-chmod +x node_modules/.bin/nue
+chmod +x node_modules/.bin/nue3
 ```
 
 ### Port already in use
 If the default port is taken, specify a different one:
 
 ```bash
-nue --port 3001
+nue3 --port 3001
 ```
 

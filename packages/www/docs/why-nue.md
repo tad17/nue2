@@ -65,8 +65,8 @@ Products built on standards remain fresh forever. Your investment in web fundame
 ## Try it
 
 ```bash
-bun install -g nuekit
-nue create blog
+bun install -g nue3-kit
+nue3 create blog
 cd blog
-nue
+nue3
 ```

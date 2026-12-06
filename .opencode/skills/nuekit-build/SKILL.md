@@ -132,7 +132,7 @@ bun link
 nue3 --version
 ```
 
-Do not trust a globally installed `nue` — it may be an older release.
+Do not trust a globally installed `nue` - it may be an older release.
 
 Tests, as CI does:
 

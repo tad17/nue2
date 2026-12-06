@@ -6,14 +6,15 @@ description: Bootstrap a new Nue2 project with the maintained tad17/nue2 fork â€
 # Nue2 new project playbook
 
 Upstream `nuejs/nue` is effectively abandoned. This fork (`tad17/nue2`) is the
-source of truth. Do not scaffold from the default remote in `nue create`: it points at
-the upstream repository and can produce stale code.
+source of truth. The default template source is this fork (local zips when
+available, otherwise the fork's GitHub templates); never replace it with the
+upstream `nuejs/nue` URL, which can produce stale code.
 
 Fork location used below: `e:/projects/nue2/nue2`. Adjust if it moves.
 
 ## 0. Preconditions
 
-- Bun 1.2+ (repo engine: `>= 1.2.2`).
+- Bun 1.4.4+ recommended (root tests use `--isolate`; runtime engines are lower).
 - Link the fork's CLI once:
 
   ```sh
@@ -22,7 +23,7 @@ Fork location used below: `e:/projects/nue2/nue2`. Adjust if it moves.
   nue3 -v
   ```
 
-  The bin is `nue3` (not `nue`). If `nue3` is not on PATH, run the CLI directly:
+  The bin is `nue3` (not the old `nue`). If `nue3` is not on PATH, run the CLI directly:
   `bun e:/projects/nue2/nue2/packages/nuekit/src/cli.js -v`.
 
 - Make sure a global `nue` is not an old upstream install. Prefer `nue3` from this fork.
@@ -49,9 +50,10 @@ Default choice:
 
 ## 2. Scaffold from the fork's local templates
 
-`nue create` without a directory downloads from
-`https://github.com/nuejs/nue/raw/master/packages/templates` (upstream, abandoned).
-Always pass the fork's local templates directory as the second argument.
+`nue3 create` uses the fork's local templates when running from a checkout or a
+`bun link` install; otherwise it downloads them from
+`https://github.com/tad17/nue2/raw/master/packages/templates`. You can still pass
+an explicit template directory as the second argument.
 
 ```sh
 cd e:/projects
@@ -148,7 +150,8 @@ system.
 
 ## 7. Do not repeat these mistakes
 
-- Do not run `nue3 create <name>` without the local templates directory.
+- Do not run `nue3 create <name>` against the upstream templates; use the fork's
+  local templates (auto-detected from a checkout, or pass the directory).
 - Do not rely on a global `nue`; it may be an abandoned upstream build.
 - Do not add Vite, Webpack, React, Vue, JSX, SFC, Tailwind, a router library, or a
   store library.

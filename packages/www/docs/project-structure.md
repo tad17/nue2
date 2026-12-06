@@ -20,7 +20,7 @@ Any HTML or Markdown file becomes a page. CSS files become stylesheets. Everythi
 ## Minimal project
 
 ```bash
-nue create minimal
+nue3 create minimal
 ```
 
 Creates:
@@ -36,7 +36,7 @@ A single HTML file and stylesheet - no configuration, no scaffolding, no setup c
 ## Blog
 
 ```bash
-nue create blog
+nue3 create blog
 ```
 Creates:
 
@@ -58,7 +58,7 @@ A content-focused site with shared layouts and automatic post collections. The `
 ## Single-page application
 
 ```bash
-nue create spa
+nue3 create spa
 ```
 
 Creates:
@@ -84,7 +84,7 @@ The `index.html` controls routing and state, while `ui/` contains individual pag
 ## Larger projects
 
 ```bash
-nue create full
+nue3 create full
 ```
 
 For serious applications, the `@shared/` directory separates your application's foundation from individual apps. This division enables application "assembly" - apps focus purely on structure (HTML/Markdown) while the system handles all other concerns:

@@ -9,7 +9,7 @@ Single-page applications in Nue are dynamic web apps that run entirely in the br
 Here's the setup for the simplest of SPAs:
 
 ```bash
-nue create spa
+nue3 create spa
 ```
 
 This gives you the following project structure:
@@ -29,7 +29,7 @@ This gives you the following project structure:
 Start development:
 
 ```bash
-nue dev
+nue3 dev
 ```
 
 This runs both frontend and backend together with hot reload for all assets.
@@ -202,7 +202,7 @@ This approach gives you Nue's frontend benefits (minimal bundles, instant HMR, s
 
 
 ## Local development with hot-reloading
-Everything runs on one port with `nue dev`:
+Everything runs on one port with `nue3 dev`:
 
 ```
 Frontend: http://localhost:4000
@@ -224,7 +224,7 @@ Changes to any part of your application reload instantly:
 The patterns you've learned scale to larger applications. To see how:
 
 ```bash
-nue create full
+nue3 create full
 ```
 
 The full template adds:

@@ -29,30 +29,32 @@ Bun-only and aims at a ~1MB ecosystem with zero external dependencies.
 
 ## 2. Install and CLI
 
-Requires Bun 1.2+ (repo engine: `>= 1.2.2`).
+Requires Bun 1.4.4+ for the root test scripts (`--isolate`); package runtime
+engines are lower.
 
 ```bash
-bun install --global nuekit
-nue create minimal|blog|spa|full
-nue                    # serve/dev, default port 4000
-nue dev                # same as serve
-nue serve              # alias
-nue --port 8080
-nue build              # production build to .dist
-nue build --clean      # remove .dist first
-nue build --dry-run    # show what would be built
-nue build --init       # emit .dist/@nue runtime (rare)
-nue build --verbose
-nue build --silent
-nue preview --port 8080
-nue build .md .css     # file-extension matching
-nue -v                 # prints Nue + Bun versions
+bun install --global nue3-kit
+nue3 create minimal|blog|spa|full
+nue3                    # serve/dev, default port 4000
+nue3 dev                # same as serve
+nue3 serve              # alias
+nue3 --port 8080
+nue3 build              # production build to .dist
+nue3 build --clean      # remove .dist first
+nue3 build --dry-run    # show what would be built
+nue3 build --init       # emit .dist/@nue runtime (rare)
+nue3 build --verbose
+nue3 build --silent
+nue3 preview --port 8080
+nue3 build .md .css     # file-extension matching
+nue3 -v                 # prints Nue + Bun versions
 ```
 
-The fork's `package.json` exposes the binary as `nue3`; the CLI itself prints `nue`
+The fork's `package.json` exposes the binary as `nue3`; the CLI itself prints `nue3`
 in help. Do not assume a global `nue` matches this source tree.
 
-Commands in source: `serve`, `dev`, `build`, `preview`, `create`, `push`.
+Commands in source: `serve`, `dev`, `build`, `preview`, `create`. The
+`push` command is recognized only to report that deployment is not available yet.
 
 ## 3. Configuration cascade
 
@@ -131,7 +133,7 @@ HMR by file type:
 | YAML, JS, TS | Full page reload |
 | Server routes | Reload without restarting dev server |
 
-Production build (`nue build`):
+Production build (`nue3 build`):
 
 - Markdown + layouts -> HTML
 - CSS minified, optionally inlined (`design.inline_css`)

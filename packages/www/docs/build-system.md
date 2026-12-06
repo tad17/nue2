@@ -45,7 +45,7 @@ Each file type gets precisely the update strategy it needs. No unnecessary full 
 ## Production builds
 
 ```bash
-nue build
+nue3 build
 ```
 
 **HTML generation** - Markdown content processed through templates with all layout modules applied.

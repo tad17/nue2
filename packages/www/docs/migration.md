@@ -52,7 +52,7 @@ With Nue:
 └── index.html
 ```
 
-**No configuration required.** Nue installs globally with `bun install -g nuekit` and works like a UNIX command (`nue`, `nue build`, `nue --help`). Your project stays clean.
+**No configuration required.** Nue installs globally with `bun install -g nue3-kit` and works like a UNIX command (`nue3`, `nue3 build`, `nue3 --help`). Your project stays clean.
 
 The shift is from configuration theater with third-party syntaxes to minimalism and web standards. You lose no functionality - only complexity. The `index.html` can be dynamic or server-rendered, contain expressions and event handlers, or serve as your SPA entry point. It's a clearer foundation for both developers and AI models to understand and build upon.
 
@@ -240,7 +240,7 @@ import { users } from "@/lib/schema"
 These are proprietary APIs, not web standards. Your code only works within the Next.js ecosystem.
 
 ### Nue migration
-Nue skips NPM installs and configuration files. Jump straight to development using the global 1MB nue executable:
+Nue skips NPM installs and configuration files. Jump straight to development using the global 1MB nue3 executable:
 
 ```
 server/
@@ -303,7 +303,7 @@ get('/api/users', async (c) => {
 
 **Edge first architecture** - Server routes, KV storage, and SQL databases work seamlessly locally and globally with identical APIs.
 
-**Integrated development** - Frontend and backend on same port with `nue dev`. Instant startup, built-in HMR for all server routes and database changes.
+**Integrated development** - Frontend and backend on same port with `nue3 dev`. Instant startup, built-in HMR for all server routes and database changes.
 
 **Web standards** - Work with standard `Request`/`Response` objects, not framework abstractions. Code that runs anywhere.
 
@@ -394,7 +394,7 @@ import_map:
 The application code is pure JavaScript with no frontend concerns:
 
 ```js
-// snippet from `nue create full`
+// snippet from `nue3 create full`
 export async function login(email, password) {
   const ret = await post('/api/login', { email, password })
   localStorage.$sid = ret.sessionId
