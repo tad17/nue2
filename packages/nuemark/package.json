@@ -7,7 +7,7 @@
   "type": "module",
   "main": "index.js",
   "repository": {
-    "url": "https://github.com/nuejs/nue",
+    "url": "https://github.com/tad17/nue2",
     "directory": "packages/nuemark",
     "type": "git"
   },

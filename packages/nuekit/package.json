@@ -6,7 +6,7 @@
   "license": "MIT",
   "type": "module",
   "repository": {
-    "url": "https://github.com/nuejs/nue",
+    "url": "https://github.com/tad17/nue2",
     "directory": "packages/nuekit",
     "type": "git"
   },
