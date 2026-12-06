@@ -1,83 +1,116 @@
-# AGENTS.md — Nue fork (tad17/nue2)
+# AGENTS.md — Nue fork (`tad17/nue2`)
 
-## What this repo is
+## Start here
 
-Fork of `nuejs/nue`, maintained as `tad17/nue2`. Bun monorepo (`packages/*`):
+- Fork of `nuejs/nue`; upstream is effectively abandoned, **`master` is authoritative**.
+- Checkout root = the directory containing this file, `packages/`, and `package.json`.
+- Version: **`3.3.0-tad17`**. CLI bin: **`nue3`**. Bun: **`>= 1.4.4`** for the test scripts.
+- Paths in this file and in `.opencode/skills` are relative to the checkout root.
+  Do not hardcode drive letters or machine-specific paths.
+- Load a skill on demand from `.opencode/skills` when the task matches.
 
-| Directory | Package |
-| --- | --- |
-| `packages/nuedom` | `nuedom` — HTML-first DOM compiler/runtime |
-| `packages/nuekit` | `nue3-kit` (bin `nue3`) — build/server/HMR |
-| `packages/nuemark` | `nuemark` — Markdown/content |
-| `packages/nueglow` | `nue-glow` — syntax highlighter |
-| `packages/nueserver` | `nue-edgeserver` — HTTP server/router |
-| `packages/nuestate` | `nuestate` |
-| `packages/nueyaml` | `nueyaml` |
+## Current state (2026-12-06)
 
-Upstream `nuejs/nue` is effectively abandoned; this fork is authoritative. `nue3 create`
-defaults to the upstream template URL — always pass the fork's local `packages/templates`
-directory (see the `nue2-new-project` skill).
+- `master` is the default branch; the old `fix-windows-paths` work is merged.
+- Full suite: `bun install --frozen-lockfile && bun test --isolate`
+  → last run **507 pass, 7 skip, 0 fail** (514 tests).
+- CI: Ubuntu 22.04, macOS, Windows — all green. Runs were started with
+  `workflow_dispatch`; GitHub push events do not currently create runs for this
+  fork, so check/enable Actions in the repo settings if that changes.
+- Packages have `exports`, `engines`, `files`, fork `repository` metadata, and
+  per-package `test` scripts. `npm pack --dry-run` was verified for all.
+- Only `nue3-kit` is free on npm; the other package names are taken upstream.
+  See `PUBLISHING.md` before publishing.
+- `push` command is removed. Deployment is roadmap-only.
+- `nue3 create` supports an interactive wizard and non-interactive flags/names.
+- Template zips in `packages/templates` were regenerated from their sources.
+- Docs/skills use `nue3`/`nue3-kit`; root `README.md` is a regular file, not a symlink.
 
-Current branch: `master` (the former `fix-windows-paths` work was merged into it). Package metadata currently says
-`nue3-kit 3.3.0-tad17`; older notes about Nue 2.x may be stale. Verify the source.
+## What changed on 2026-12-06
 
-## Mental model
+- Merged `fix-windows-paths` into `master`; added repo-relative paths.
+- Fixed Windows test cleanup (`fs.rm('./test_dir')` is broken in Bun; resolve first).
+- Made tests isolated (`--isolate`), enabled CI for the fork, fixed the README
+  symlink and stale assertions.
+- Added package exports/engines/files, isolated test scripts, template zips,
+  README/CONTRIBUTING/PUBLISHING/CHANGELOG.
+- Replaced dead `nue` command names with `nue3` in docs and skills.
+- Rebuilt `nue3 create`: named projects, `--spa`/`--mpa`/`--template`/`--dir`/`--force`,
+  Bun-style `nue3 create spa my-app`, safe temp-dir extraction.
+- Added interactive `nue3 create` wizard (`@clack/prompts`): name, title,
+  template, data layer/proxy, design strategy, view transitions, sitemap/RSS/git.
+  It writes `site.yaml` and can scaffold a JSON server (`server/index.js`,
+  `server/data/items.json`).
+- Bumped versions: `3.0.0` → `3.1.0` → `3.2.0` → **`3.3.0-tad17`**; dropped `-beta-`.
+- Removed the unused `push` command and all `nuepush` references.
 
-Nue is DOM-first, not VDOM-first. Treat it as Nue, not Vue/React/Svelte: no refs, hooks,
-slots/emit, nextTick, or virtual DOM. Do not introduce a VDOM or a React/Vue-style lifecycle.
+## Architecture
 
-## Run and verify
+| Directory | Package | Purpose |
+| --- | --- | --- |
+| `packages/nuedom` | `nuedom` | HTML-first DOM compiler/runtime |
+| `packages/nuekit` | `nue3-kit` (bin `nue3`) | Build, server, HMR, CLI |
+| `packages/nuemark` | `nuemark` | Markdown/content |
+| `packages/nueglow` | `nue-glow` | Syntax highlighter |
+| `packages/nueserver` | `nue-edgeserver` | HTTP server/router |
+| `packages/nuestate` | `nuestate` | URL-first state |
+| `packages/nueyaml` | `nueyaml` | YAML parser |
+| `packages/templates` | — | `minimal`, `blog`, `spa`, `full` starters |
+| `packages/www` | — | Website/docs |
 
-Run from the repo root; the CLI uses the current directory as the site root.
+`nue3 create` uses local zips when run from a checkout/`bun link`, otherwise the
+fork's GitHub templates. Never use the upstream template URL.
+
+## Commands
 
 ```sh
-bun packages/nuekit/src/cli.js          # serve (default command)
-bun packages/nuekit/src/cli.js build    # production build
-bun packages/nuekit/src/cli.js preview  # preview build
-bun packages/nuekit/src/cli.js --help
+bun install --frozen-lockfile
+bun test --isolate
+bun test --isolate packages/nuekit/test
+
+bun packages/nuekit/src/cli.js          # serve current directory
+bun packages/nuekit/src/cli.js build
+bun packages/nuekit/src/cli.js preview
+
+cd packages/nuekit && bun link         # global nue3
+nue3 -v                                 # nue3 3.3.0-tad17 • Bun ...
 ```
 
-- Install this source globally: `cd packages/nuekit && bun link`, then `nue3`.
-- Verify the fork: `nue3 -v` should print `3.3.0-tad17`. A global `nue` may be the
-  abandoned 2.x install (`2.1.1-beta.3`) and will not have newer options such as `--serve`.
-- Tests: `bun install && bun test --isolate`. Focused: `bun test --isolate packages/<pkg>/test`.
-  Each package also has `bun run test` (isolated). Bun `>= 1.4.4` is required for
-  the root test scripts.
+Create:
 
-## Already fixed in this fork — do not "fix" again
+```sh
+nue3 create                    # interactive wizard
+nue3 create my-app --spa
+nue3 create my-site --mpa
+nue3 create my-app --template full
+nue3 create spa my-app         # Bun-style
+```
 
-- **Windows paths (PR #652):** backslashes normalized to `/` at input boundaries across
-  `packages/nuekit/src/`.
-- **Self-closing tags:** `packages/nuedom/src/compiler/tokenizer.js` → `toSelfClosing` returns
-  tags ending in `/>` unchanged.
-- **Far Manager `.TMP` + Windows ENOENT (`-4058`):** `packages/nuekit/src/tools/fswatch.js`
-  → `isEditorBackup` and the catch block.
+`--mpa` maps to the `blog` template. `--force` overwrites an existing project.
 
-## Answer rules
+## Invariants — do not regress
 
-- Use real Nue mechanisms; never invent APIs or Vue/React patterns.
-- Verify this repo's source before asserting behavior; the repo wins over old dumps.
-- Prefer flat DOM, standard browser APIs, and Web Components where they fit.
-- Do not recommend Web Awesome by default.
-- Propose the smallest existing mechanism; check tests and call sites before changing behavior.
+- Nue is DOM-first, not VDOM-first: no refs, hooks, `nextTick`, virtual DOM, or
+  React/Vue/Svelte lifecycle.
+- Windows path normalization, self-closing `/>` handling, and `fswatch`
+  `.TMP`/`ENOENT -4058` handling are already fixed — add a test instead of
+  reapplying old patches.
+- Verify behavior against this repo's source; old Nue 2.x notes may be stale.
+- Use repo-relative paths in docs and skills.
+- Keep tests isolated and run from the repo root.
 
-## Git
+## Known caveats
 
-- `upstream` = `nuejs/nue`, `origin` = `tad17/nue2`.
-- Branch bugfixes from `master`.
+- Interactive `nue3 create` needs a TTY; in pipes/CI it exits with an error.
+- The wizard's "database" is local JSON models, not a production database;
+  use the proxy option for an existing backend.
+- On Windows, Bun does not delete `./`-prefixed paths reliably; use `resolve()`.
+- `nue3 push` is not a command; it exits with `Unknown command: push`.
+- npm publication is blocked for everything except `nue3-kit` (see `PUBLISHING.md`).
 
-## Reference apps
+## Git and context
 
-- `../full` — MPA content site + DHTML admin/login/contact + server API.
-- `../spa` — client-side SPA with `state` routing and JSON-backed server.
-- Paths are relative to the checkout root.
-
-## Deeper context (load on demand)
-
-- `nue2-new-project` — bootstrap a new site/app from the fork's local templates.
-- `nue-internals` — nuedom tokenizer/AST/render/diff/fake DOM and Web Components interop.
-- `nuekit-build` — build/server/HMR, asset components, browser mount, fork ops, local dev.
-- `nue2-patterns` — app idioms from `full` and `spa`: directives, components, `state`
-  router/storage, server routes/models, Nuemark, and Vue/Svelte/React/REST contrasts.
-- `nue2-framework` — condensed official docs: toolchain, CLI, `site.yaml`/`app.yaml`,
-  build/HMR, CSS/JS/SVG rules, Nueyaml/Nueglow, and docs-vs-fork drift.
+- `origin` = `tad17/nue2`, `upstream` = `nuejs/nue`. Branch bugfixes from `master`.
+- Reference apps: `../full` (MPA + admin/login/contact) and `../spa` (SPA).
+- Deeper skills: `nue2-new-project`, `nue2-framework`, `nue2-patterns`,
+  `nue-internals`, `nuekit-build`.
