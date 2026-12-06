@@ -37,9 +37,28 @@ export function domdiff(prev, next) {
     return parent.replaceChild(next, prev)
   }
 
+  // <view> wrappers are opaque component boundaries: keep the mounted view
+  // and let the runtime update it after the diff
+  if (prev._nueView || next._nueView) {
+    updateAttributes(prev, next)
+
+    if (next._nueView) {
+      if (!prev._nueView) {
+        while (prev.firstChild) prev.removeChild(prev.firstChild)
+      }
+      prev._nueView = next._nueView
+      return prev
+    }
+
+    delete prev._nueView
+    while (prev.firstChild) prev.removeChild(prev.firstChild)
+  }
+
   updateAttributes(prev, next)
   const kids = Array.from(next.childNodes)
-  kids[0]?.getAttribute?.('key') ? diffChildrenByKey(prev, kids) : diffChildren(prev, kids)
+  const elements = kids.filter(kid => kid.nodeType == 1)
+  const keyed = elements.length && elements.every(kid => kid.getAttribute?.('key') != null)
+  keyed ? diffChildrenByKey(prev, kids) : diffChildren(prev, kids)
   return prev
 }
 
@@ -68,12 +87,41 @@ function diffChildren(prev, kids) {
 
 function diffChildrenByKey(prev, kids) {
   const prevKids = Array.from(prev.childNodes)
-  const keyMap = {}
-  for (let kid of prevKids) keyMap[kid.getAttribute('key')] = kid
-  while (prev.firstChild) prev.removeChild(prev.firstChild)
-  for (let kid of kids) {
+  const keyMap = new Map()
+
+  for (const kid of prevKids) {
+    const key = kid.getAttribute?.('key')
+    if (key != null) keyMap.set(key, kid)
+  }
+
+  const used = new Set()
+  let ref = prev.firstChild
+
+  for (const kid of kids) {
+    if (kid.nodeType != 1) continue
+
     const key = kid.getAttribute('key')
-    const prevKid = keyMap[key]
-    prev.appendChild(prevKid ? domdiff(prevKid, kid, prev) : kid)
+    const prevKid = keyMap.get(key)
+    let node
+
+    if (prevKid && !used.has(prevKid)) {
+      used.add(prevKid)
+      const wasRef = prevKid === ref
+      node = domdiff(prevKid, kid, prev)
+
+      if (wasRef) {
+        ref = node.nextSibling
+        continue
+      }
+    } else {
+      node = kid
+    }
+
+    if (node !== ref) prev.insertBefore(node, ref)
+  }
+
+  // remove nodes that no longer have a matching key
+  for (const kid of prevKids) {
+    if (!used.has(kid) && kid.parentNode === prev) prev.removeChild(kid)
   }
 }

@@ -92,6 +92,21 @@ function createElement(tag, nodeType = 1) {
       return child
     },
 
+    insertBefore(child, ref) {
+      if (child.parentNode) child.parentNode.removeChild(child)
+
+      const index = ref ? this.children.indexOf(ref) : -1
+      if (index > -1) {
+        this.children.splice(index, 0, child)
+        this.childNodes.splice(index, 0, child)
+      } else {
+        this.children.push(child)
+        this.childNodes.push(child)
+      }
+      child.parentNode = this
+      return child
+    },
+
     replaceChild(newChild, oldChild) {
       const index = this.children.indexOf(oldChild)
       if (index > -1) {

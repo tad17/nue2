@@ -146,6 +146,79 @@ test('keyed list reorder', () => {
   expect(oldUl.children[1].textContent).toBe('A')
 })
 
+test('keyed list reorder keeps node identity', () => {
+  const a = li('A', '1')
+  const b = li('B', '2')
+
+  const oldUl = ul()
+  oldUl.appendChild(a)
+  oldUl.appendChild(b)
+
+  const newUl = ul()
+  newUl.appendChild(li('B', '2'))
+  newUl.appendChild(li('A', '1'))
+
+  domdiff(oldUl, newUl)
+
+  expect(oldUl.children[0]).toBe(b)
+  expect(oldUl.children[1]).toBe(a)
+})
+
+test('keyed list with whitespace keeps element nodes', () => {
+  const a = li('A', '1')
+  const b = li('B', '2')
+
+  const oldUl = ul()
+  oldUl.appendChild(text(' '))
+  oldUl.appendChild(a)
+  oldUl.appendChild(text(' '))
+  oldUl.appendChild(b)
+
+  const newUl = ul()
+  newUl.appendChild(text(' '))
+  newUl.appendChild(li('B', '2'))
+  newUl.appendChild(text(' '))
+  newUl.appendChild(li('A', '1'))
+
+  domdiff(oldUl, newUl)
+
+  expect(oldUl.children[0]).toBe(b)
+  expect(oldUl.children[1]).toBe(a)
+})
+
+test('keyed list addition keeps existing nodes', () => {
+  const a = li('A', '1')
+
+  const oldUl = ul()
+  oldUl.appendChild(a)
+
+  const newUl = ul()
+  newUl.appendChild(li('A', '1'))
+  newUl.appendChild(li('B', '2'))
+
+  domdiff(oldUl, newUl)
+
+  expect(oldUl.children[0]).toBe(a)
+  expect(oldUl.children[1].getAttribute('key')).toBe('2')
+})
+
+test('keyed list removal keeps existing nodes', () => {
+  const a = li('A', '1')
+  const b = li('B', '2')
+
+  const oldUl = ul()
+  oldUl.appendChild(a)
+  oldUl.appendChild(b)
+
+  const newUl = ul()
+  newUl.appendChild(li('A', '1'))
+
+  domdiff(oldUl, newUl)
+
+  expect(oldUl.children.length).toBe(1)
+  expect(oldUl.children[0]).toBe(a)
+})
+
 test('keyed list addition', () => {
   const oldUl = ul()
   oldUl.appendChild(li('A', '1'))

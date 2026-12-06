@@ -5,6 +5,7 @@ import { domdiff } from './diff.js'
 
 const is_browser = typeof window == 'object'
 const DISPOSED = Symbol('nue.disposed')
+const viewHandles = new Set()
 let activeTransition
 
 function transition(fn) {
@@ -42,6 +43,7 @@ export function createNode(ast, data={}, opts={}, parent) {
         else domdiff(root.firstChild, next, root)
 
         fire('updated')
+        flushViews(root)
       }
     }
 
@@ -102,6 +104,7 @@ export function createNode(ast, data={}, opts={}, parent) {
     const root = frag.firstChild
     is_browser ? wrap.replaceWith(root) : wrap.appendChild(root)
     fire('mounted', root)
+    flushViews(root)
     return root
   }
 
@@ -115,7 +118,15 @@ export function createNode(ast, data={}, opts={}, parent) {
     } finally {
       self.busy?.(false)
       cleanups.splice(0).forEach(fn => fn())
+
       const el = root || self.root
+      if (el) {
+        const nested = new Set()
+        walk(el, node => { if (node._nueHandle) nested.add(node._nueHandle) })
+        Object.values(el._nueViews || {}).forEach(entry => nested.add(entry.handle))
+        nested.forEach(handle => handle.dispose())
+      }
+
       if (el?.parentNode) el.parentNode.removeChild(el)
     }
   }
@@ -207,6 +218,7 @@ export function createNode(ast, data={}, opts={}, parent) {
     return _ast.text || _ast.fn ? renderText(_ast, data) :
       _ast.some ? renderIf(_ast, data) :
       _ast.for ? renderLoop(_ast, data) :
+      _ast.is_view ? renderView(_ast, data) :
       _ast.is_custom ? renderComponent(_ast, data) :
       _ast.tag ? renderTag(_ast, data) :
       createFragment()
@@ -340,6 +352,50 @@ export function createNode(ast, data={}, opts={}, parent) {
     return frag
   }
 
+  function renderView(ast, self) {
+    const wrapper = document.createElement('div')
+    const data = {}
+    let name = ast.is
+    let key
+    let transition = false
+
+    if (!opts.deps?.some(c => name == (c.is || c.tag))) {
+      const dynamic = self[name]
+      if (typeof dynamic == 'string' && dynamic) name = dynamic
+    }
+
+    ast.attr?.forEach(a => {
+      const val = a.fn ? exec(a.fn, self) : a.val
+
+      if (a.name == 'key') key = val
+      else if (a.name == 'transition') transition = a.is_data ? !!val : true
+      else if (a.is_data) data[a.name] = val
+    })
+
+    const payload = data.data && typeof data.data == 'object' ? { ...data.data } : data
+    delete payload.data
+    delete payload.key
+    delete payload.transition
+
+    setAttributes(wrapper, ast, self)
+    wrapper.setAttribute('data-nue-view', name)
+    if (key != null) wrapper.setAttribute('key', key)
+    if (wrapper.style) wrapper.style.display = 'contents'
+
+    wrapper._nueView = {
+      name,
+      key,
+      data: payload,
+      transition,
+      opts,
+      parent: self,
+    }
+
+    const frag = createFragment()
+    frag.appendChild(wrapper)
+    return frag
+  }
+
   function findComponent(ast, self) {
     let { mount, tag } = ast
     if (mount) tag = mount.fn ? exec(mount.fn, self) : mount.val
@@ -349,6 +405,99 @@ export function createNode(ast, data={}, opts={}, parent) {
   return {
     mount, update, render, ast, self, fire, dispose, get root() { return root },
   }
+}
+
+function mountView(wrapper, view) {
+  const ast = view.opts.deps?.find(c => view.name == (c.is || c.tag))
+  if (!ast) {
+    console.warn(`[nue] view component not found: "${view.name}"`)
+    return
+  }
+
+  if (ast.is_custom) { ast.is = ast.tag; ast.tag = 'div'; delete ast.is_custom }
+
+  const slot = document.createElement('div')
+  wrapper.appendChild(slot)
+
+  let mountedRoot
+  const block = createNode(ast, view.data, view.opts, view.parent)
+  const run = () => { mountedRoot = block.mount(slot) }
+
+  view.transition ? transition(run) : run()
+
+  const handle = {
+    name: view.name,
+    key: view.key,
+    get root() { return mountedRoot },
+    self: block.self,
+    wrapper,
+    view,
+    update: (data, options) => block.self.update(data, options),
+    call: (method, ...args) => {
+      const fn = block.self[method]
+      if (typeof fn != 'function') {
+        console.warn(`[nue] "${view.name}.${method}" is not a function`)
+        return
+      }
+      return fn.apply(block.self, args)
+    },
+    dispose: () => {
+      block.dispose()
+      if (wrapper._nueHandle === handle) wrapper._nueHandle = null
+      viewHandles.delete(handle)
+
+      const host = view.parent?.root || view.parent
+      const views = host?._nueViews
+      if (views?.[handle.key || handle.name]?.handle === handle) {
+        delete views[handle.key || handle.name]
+      }
+    },
+  }
+
+  wrapper._nueHandle = handle
+  viewHandles.add(handle)
+
+  const host = view.parent?.root || view.parent
+  if (host) {
+    const views = host._nueViews || (host._nueViews = {})
+    views[handle.key || handle.name] = { handle, self: block.self, root: mountedRoot }
+  }
+
+  return handle
+}
+
+function flushViews(root) {
+  if (!root) return
+
+  walk(root, el => {
+    const view = el._nueView
+    if (!view) return
+
+    let handle = el._nueHandle
+
+    if (handle && handle.view === view) return
+
+    if (handle && (handle.name != view.name || handle.key != view.key)) {
+      handle.dispose()
+      handle = null
+    }
+
+    if (handle) {
+      handle.view = view
+      handle.update(view.data, { transition: view.transition })
+    } else {
+      mountView(el, view)
+    }
+  })
+
+  for (const handle of viewHandles) {
+    if (!handle.wrapper._nueView || !handle.wrapper.parentNode) handle.dispose()
+  }
+}
+
+function walk(el, fn) {
+  fn(el)
+  if (el.children) for (const child of el.children) walk(child, fn)
 }
 
 function renderText(ast, self) {

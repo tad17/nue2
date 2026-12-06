@@ -170,9 +170,10 @@ Rules:
 
 ## 5. DOM stability under `this.update()`
 
-`domdiff()` matches children **positionally** unless the first child has a
-`key` (`packages/nuedom/src/dom/diff.js:57-67`). Conditional siblings before a
-measured node will shift it and replace it:
+`domdiff()` matches children **positionally** unless every next child has a
+`key`. Keyed lists now move existing nodes instead of recreating them, so
+observers, focus, and component state survive reorder. Conditional unkeyed
+siblings before a measured node still shift it and replace it:
 
 ```html
 <!-- BAD: loading/error insert before #gallery -->
@@ -198,6 +199,19 @@ Fix: keep the measured node at a stable position.
 
 Or keep the nodes always present and hide them with `hidden` / CSS. Do not
 re-query and re-observe after every update unless the node really changed.
+
+For a dynamic component boundary, prefer the declarative `<view>`:
+
+```html
+<view :is="gallery" :catalogs :transition/>
+```
+
+`<view>` renders a stable `display: contents` wrapper. The runtime mounts the
+component after insertion, updates it in place when data changes, disposes it
+when the wrapper is removed, and registers a handle for `this.child('gallery')`.
+It is the safest way to keep an observer/state-heavy child alive across parent
+updates. `:is` can be a static component name or a data property resolving to
+one (`<view :is="viewName"/>`).
 
 ## 6. Event handlers are closures
 

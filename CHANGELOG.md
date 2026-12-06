@@ -20,6 +20,11 @@ All notable changes to this fork are recorded here. The fork is based on
   valid })`; `state.setup()` accepts `defaults` and `history`.
 - `site.spa: true` serves `index.html` for extensionless routes in
   `nue3 preview`.
+- `<view :is="..." :data="..." transition/>` — a declarative stable mount point
+  with in-place updates, lifecycle cleanup, view transitions, and a
+  `this.child(name)` handle.
+- Keyed lists now move existing DOM nodes instead of recreating them, preserving
+  observers, focus, and component state.
 
 ### Changed
 

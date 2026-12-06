@@ -99,6 +99,16 @@ Render lists with `:each`:
 </dl>
 ```
 
+Use `key` when a list can reorder or when its items own observers, state
+listeners, or focus. Keyed children keep their DOM nodes across updates:
+
+```html
+<li :each="item in items" key="{ item.id }">{ item.name }</li>
+```
+
+Without keys, children are matched by position. See
+[declarative views](#declarative-views) for component-level stable mounting.
+
 
 ## Conditionals
 Control rendering with `:if`:
@@ -329,6 +339,42 @@ flow. Data flows down through props; changes flow up through `state` or
 callbacks. There is no general `ref` system for static children.
 
 See [single-page apps](/docs/single-page-apps) for routing patterns.
+
+
+## Declarative views
+`<view>` is a stable mount point for a dynamic component. It is the declarative
+counterpart of `this.mount()`:
+
+```html
+<view :is="gallery" :catalogs :error transition/>
+```
+
+- `:is` names the component, or a data property that resolves to a component
+  name (`<view :is="viewName"/>`).
+- `:prop` attributes become component data. `:data="{ ... }"` spreads an object.
+- `transition` wraps the mount/update in a view transition.
+- `key` allows several views of the same component in a list.
+- The wrapper uses `display: contents`, so the component root participates in
+  the parent layout.
+- `this.child('gallery')` returns the view handle with `call`, `update`, and
+  `dispose`.
+
+`<view>` mounts after the parent is inserted, updates in place when its data
+changes, and disposes when it is removed. Prefer it over a static child
+component when the child owns observers, state listeners, or other imperative
+resources:
+
+```html
+<main>
+  <view :is="gallery" :catalogs/>
+  <script>
+    async mounted() {
+      this.update({ catalogs: await get('/dirs') })
+      state.init()
+    }
+  </script>
+</main>
+```
 
 
 ## Shared scripts

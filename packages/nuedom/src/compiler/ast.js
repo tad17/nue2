@@ -18,8 +18,12 @@ export function createAST(block, imports) {
   if (meta) comp.meta = meta
 
   const i = SVG_TAGS.findIndex(el => el.toLowerCase() == tagName.toLowerCase())
+  const is_view = tagName == 'view' && specs.is
 
-  if (i >= 0) {
+  if (is_view) {
+    comp.is_view = true
+
+  } else if (i >= 0) {
     comp.svg = true
 
     const correct = SVG_TAGS[i]
