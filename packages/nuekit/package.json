@@ -5,20 +5,33 @@
   "homepage": "https://nuejs.org",
   "license": "MIT",
   "type": "module",
+
   "repository": {
     "url": "https://github.com/tad17/nue2",
     "directory": "packages/nuekit",
     "type": "git"
   },
+  "bugs": {
+    "url": "https://github.com/tad17/nue2/issues"
+  },
+
   "bin": {
     "nue3": "./src/cli.js"
   },
+  "exports": {
+    "./package.json": "./package.json",
+    "./src/*": "./src/*",
+    "./client/*": "./client/*"
+  },
+
   "engines": {
     "bun": ">= 1.2.2"
   },
+
   "scripts": {
-    "test": "cd test && bun test"
+    "test": "bun test --isolate"
   },
+
   "dependencies": {
     "nue-edgeserver": "^0.1.0",
     "nuestate": "^0.1.0",
@@ -27,6 +40,7 @@
     "nuemark": "^0.7.0",
     "nue-glow": "^0.2.0"
   },
+
   "files": [
     "src",
     "client",

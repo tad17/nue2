@@ -3,14 +3,33 @@
   "version": "0.1.1",
   "description": "URL-first state management",
   "homepage": "https://nuejs.org/docs/nuestate",
-  "main": "src/state.js",
   "license": "MIT",
   "type": "module",
-  "files": [ "src" ],
+
+  "main": "src/state.js",
+  "exports": {
+    ".": "./src/state.js",
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
 
   "repository": {
     "url": "https://github.com/tad17/nue2",
     "directory": "packages/nuestate",
     "type": "git"
-  }
+  },
+  "bugs": {
+    "url": "https://github.com/tad17/nue2/issues"
+  },
+
+  "engines": {
+    "bun": ">= 1.2",
+    "node": ">= 20"
+  },
+
+  "scripts": {
+    "test": "bun test --isolate"
+  },
+
+  "files": [ "src" ]
 }

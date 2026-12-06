@@ -75,7 +75,7 @@ This focused API makes the server layer predictable and portable. Your HTTP logi
 For real projects, use Nuekit for the full development experience:
 
 ```bash
-bun install --global nuekit
+bun install --global nue3-kit
 ```
 
 Or install Nueserver directly as a library:

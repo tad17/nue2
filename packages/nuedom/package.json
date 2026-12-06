@@ -8,11 +8,21 @@
 
   "main": "src/index.js",
   "browser": "src/nue-jit.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./nue": "./src/nue.js",
+    "./nue-jit": "./src/nue-jit.js",
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
 
   "repository": {
     "url": "https://github.com/tad17/nue2",
     "directory": "packages/nuedom",
     "type": "git"
+  },
+  "bugs": {
+    "url": "https://github.com/tad17/nue2/issues"
   },
 
   "engines": {
@@ -21,7 +31,8 @@
   },
 
   "scripts": {
-    "minify": "bun bin/minify.js"
+    "minify": "bun bin/minify.js",
+    "test": "bun test --isolate"
   },
 
   "files": [ "src" ]

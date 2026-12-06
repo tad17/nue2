@@ -6,28 +6,30 @@
   "license": "MIT",
   "type": "module",
 
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json"
+  },
+
   "repository": {
     "url": "https://github.com/tad17/nue2",
     "directory": "packages/nueglow",
     "type": "git"
   },
+  "bugs": {
+    "url": "https://github.com/tad17/nue2/issues"
+  },
+
   "engines": {
     "bun": ">= 1",
     "node": ">= 18"
   },
+
   "scripts": {
     "css": "bun ./css/build.js",
-    "test": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --runInBand"
+    "test": "bun test --isolate"
   },
 
-  "files": ["index.js"],
-
-  "jest": {
-    "setupFilesAfterEnv": [
-      "<rootDir>/../../setup-jest.js"
-    ],
-    "collectCoverageFrom": [
-      "<rootDir>/src/**"
-    ]
-  }
+  "files": [ "index.js" ]
 }

@@ -6,12 +6,29 @@
   "license": "MIT",
   "type": "module",
 
-  "main": "nueserver",
-  "files": [ "nueserver.js" ],
+  "main": "nueserver.js",
+  "exports": {
+    ".": "./nueserver.js",
+    "./package.json": "./package.json"
+  },
 
   "repository": {
     "url": "https://github.com/tad17/nue2",
     "directory": "packages/nueserver",
     "type": "git"
-  }
+  },
+  "bugs": {
+    "url": "https://github.com/tad17/nue2/issues"
+  },
+
+  "engines": {
+    "bun": ">= 1.2",
+    "node": ">= 20"
+  },
+
+  "scripts": {
+    "test": "bun test --isolate"
+  },
+
+  "files": [ "nueserver.js" ]
 }

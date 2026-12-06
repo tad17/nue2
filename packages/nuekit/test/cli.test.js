@@ -27,3 +27,7 @@ test('bad option', () => {
 test('--serve opens the browser', () => {
   expect(getArgs(['--serve'])).toMatchObject({ open_browser: true })
 })
+
+test('push is parsed but not executed', () => {
+  expect(getArgs(['push'])).toMatchObject({ cmd: 'push' })
+})

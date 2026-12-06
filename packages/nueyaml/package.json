@@ -5,12 +5,30 @@
   "homepage": "https://nuejs.org/docs/nueyaml",
   "license": "MIT",
   "type": "module",
-  "main": "nueyaml",
-  "files": [ "nueyaml.js" ],
+
+  "main": "nueyaml.js",
+  "exports": {
+    ".": "./nueyaml.js",
+    "./package.json": "./package.json"
+  },
 
   "repository": {
     "url": "https://github.com/tad17/nue2",
     "directory": "packages/nueyaml",
     "type": "git"
-  }
+  },
+  "bugs": {
+    "url": "https://github.com/tad17/nue2/issues"
+  },
+
+  "engines": {
+    "bun": ">= 1.2",
+    "node": ">= 20"
+  },
+
+  "scripts": {
+    "test": "bun test --isolate"
+  },
+
+  "files": [ "nueyaml.js" ]
 }

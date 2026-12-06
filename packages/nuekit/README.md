@@ -1,5 +1,10 @@
 
 # The UNIX of the Web
+
+> `nue3-kit` is the CLI/build package of the [tad17/nue2](https://github.com/tad17/nue2)
+> fork. Install it with `bun install -g nue3-kit` and run `nue3`. The old `nue`
+> command may be the abandoned 2.x package.
+
 Web development became complicated. Hundreds of packages, 400MB of dependencies, hours of configuration before writing a single line of code. We forgot that it doesn't have to be this way.
 
 

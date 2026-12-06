@@ -160,12 +160,11 @@ async function run(args) {
     return await create(name, { dir })
   }
 
-  // push (private repo ATM)
+  // push (not available in this fork yet)
   if (cmd == 'push') {
-    const { fswalk } = await import('./tools/fswalk')
-    const { push } = await import('nuepush')
-    const files = await fswalk('.dist')
-    return await push(files, args)
+    console.error('The push command is not available in this fork yet.')
+    process.exitCode = 1
+    return
   }
 
   // config

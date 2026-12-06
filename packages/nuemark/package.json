@@ -5,26 +5,39 @@
   "homepage": "https://nuejs.org",
   "license": "MIT",
   "type": "module",
+
   "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+
   "repository": {
     "url": "https://github.com/tad17/nue2",
     "directory": "packages/nuemark",
     "type": "git"
   },
-  "scripts": {
-    "test": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --runInBand"
+  "bugs": {
+    "url": "https://github.com/tad17/nue2/issues"
   },
+
+  "engines": {
+    "bun": ">= 1.2",
+    "node": ">= 20"
+  },
+
+  "scripts": {
+    "test": "bun test --isolate"
+  },
+
   "dependencies": {
     "nueyaml": "^0.1.0",
     "nue-glow": "^0.2.0"
   },
-  "files": [ "src" ],
-  "jest": {
-    "setupFilesAfterEnv": [
-      "<rootDir>/../../setup-jest.js"
-    ],
-    "collectCoverageFrom": [
-      "<rootDir>/src/**"
-    ]
-  }
+
+  "files": [
+    "index.js",
+    "src"
+  ]
 }
