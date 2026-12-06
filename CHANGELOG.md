@@ -16,7 +16,9 @@ All notable changes to this fork are recorded here. The fork is based on
 - Windows test cleanup: `test-utils` resolves `test_dir` before removing it,
   because Bun on Windows does not delete paths that start with `./`.
 - Stale tests: system-file render length and Bun minifier output assertions.
-- CI no longer skips the fork (`github.repository_owner` guard removed).
+- CI no longer skips the fork (`github.repository_owner` guard removed) and
+  runs test files isolated (`--isolate`) so shared globals such as `document`
+  cannot leak between files.
 - `nue3` help text and `create` usage now use the `nue3` command name.
 
 ### Changed

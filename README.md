@@ -72,9 +72,9 @@ The fork's templates are used by default. Do not scaffold from the upstream
 ## Tests
 
 ```sh
-bun test                          # full suite
-bun test packages/nuekit/test     # one package
-bun test --coverage
+bun test --isolate                # full suite
+bun test --isolate packages/nuekit/test
+bun test --isolate --coverage
 ```
 
 On Windows the test suite is sensitive to file cleanup, so run it from the repo

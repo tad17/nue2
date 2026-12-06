@@ -7,9 +7,9 @@
     "bun": ">= 1.2.2"
   },
   "scripts": {
-    "test": "bun test",
-    "test:coverage": "bun test --coverage",
-    "test:nuekit": "bun test packages/nuekit/test",
+    "test": "bun test --isolate",
+    "test:coverage": "bun test --isolate --coverage",
+    "test:nuekit": "bun test --isolate packages/nuekit/test",
     "dev": "cd packages/www && bun ../nuekit/src/cli.js",
     "build": "cd packages/www && bun ../nuekit/src/cli.js build"
   }
