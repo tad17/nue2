@@ -48,6 +48,13 @@ export function getArgs(argv) {
       // dev & preview options
       else if (['-p', '--port'].includes(arg)) opt = 'port'
 
+      // create options
+      else if (arg == '--spa') args.spa = true
+      else if (arg == '--mpa') args.mpa = true
+      else if (arg == '--force') args.force = true
+      else if (arg == '--template') opt = 'template'
+      else if (arg == '--dir') opt = 'dir'
+
       // build options
       else if (['-n', '--dry-run'].includes(arg)) args.dryrun = true
       else if (['-i', '--init'].includes(arg)) args.init = true
@@ -94,6 +101,13 @@ Options
   --verbose             Show detailed output
   --clean               Clean output directory before building
 
+Create options
+  --spa                 Scaffold the SPA starter
+  --mpa                 Scaffold the MPA (blog) starter
+  --template <name>     minimal | blog | spa | full | mpa
+  --dir <path>          Directory containing local template zips
+  --force               Overwrite an existing project directory
+
 File matches
   Only build files that match the rest of the arguments. For example:
   "nue3 build .ts .css" builds all TypeScript and CSS files
@@ -111,8 +125,17 @@ Examples
   # preview on specific port
   nue3 preview --port 8080
 
-  # create a project from the fork's local templates
-  nue3 create minimal path/to/nue2/packages/templates
+  # create a named SPA project
+  nue3 create my-app --spa
+
+  # create a named MPA (content) project
+  nue3 create my-site --mpa
+
+  # Bun-style: template first, project name second
+  nue3 create spa my-app
+
+  # pick a specific template
+  nue3 create my-app --template full
 
   # more examples
   https://nuejs.org/docs/cli
@@ -156,8 +179,17 @@ async function run(args) {
   // create
   if (cmd == 'create') {
     const { create } = await import('./cmd/create')
-    const [ name, dir ] = paths
-    return await create(name, { dir })
+    const [ first, second ] = paths
+    const created = await create(first, {
+      name: second,
+      template: args.template,
+      spa: args.spa,
+      mpa: args.mpa,
+      dir: args.dir,
+      force: args.force,
+    })
+    if (!created) process.exitCode = 1
+    return created
   }
 
   // push (not available in this fork yet)

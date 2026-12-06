@@ -31,3 +31,15 @@ test('--serve opens the browser', () => {
 test('push is parsed but not executed', () => {
   expect(getArgs(['push'])).toMatchObject({ cmd: 'push' })
 })
+
+test('create options', () => {
+  expect(getArgs(['create', 'my-app', '--spa'])).toMatchObject({
+    cmd: 'create', paths: ['my-app'], spa: true,
+  })
+  expect(getArgs(['create', 'my-app', '--mpa'])).toMatchObject({
+    cmd: 'create', paths: ['my-app'], mpa: true,
+  })
+  expect(getArgs(['create', 'my-app', '--template', 'full', '--dir', 'templates', '--force'])).toMatchObject({
+    cmd: 'create', paths: ['my-app'], template: 'full', dir: 'templates', force: true,
+  })
+})
