@@ -1,5 +1,16 @@
 {
   "name": "nue-monorepo",
   "private": true,
-  "workspaces": [ "packages/*" ]
+  "workspaces": [ "packages/*" ],
+  "packageManager": "bun@1.4.4",
+  "engines": {
+    "bun": ">= 1.2.2"
+  },
+  "scripts": {
+    "test": "bun test",
+    "test:coverage": "bun test --coverage",
+    "test:nuekit": "bun test packages/nuekit/test",
+    "dev": "cd packages/www && bun ../nuekit/src/cli.js",
+    "build": "cd packages/www && bun ../nuekit/src/cli.js build"
+  }
 }
