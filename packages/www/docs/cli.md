@@ -68,6 +68,9 @@ This serves the built files from `.dist` directory.
 Create a new project from a starter template:
 
 ```bash
+# interactive wizard
+nue3 create
+
 # named projects with an architecture shortcut
 nue3 create my-app --spa
 nue3 create my-site --mpa
@@ -78,6 +81,9 @@ nue3 create my-app --template full
 # Bun-style: template first, project name second
 nue3 create spa my-app
 ```
+
+The wizard asks for the project type, data layer, design strategy, page
+transitions, and extras, then writes the matching `site.yaml` configuration.
 
 Options:
 

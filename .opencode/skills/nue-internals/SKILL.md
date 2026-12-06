@@ -9,7 +9,7 @@ Source-level map so the same repository archaeology is not repeated every sessio
 
 **Verify against the current repo before asserting something as fact.** These notes
 originate from an older project dump; the repo has moved on (package metadata currently
-says `nue3-kit 3.2.0-tad17`). Treat "the dump said" and "the source says" as
+says `nue3-kit 3.3.0-tad17`). Treat "the dump said" and "the source says" as
 different claims.
 
 Package directory vs published name:

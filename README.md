@@ -31,7 +31,7 @@ Install the fork globally so every project uses it:
 ```sh
 cd packages/nuekit
 bun link
-nue3 -v        # nue3 3.2.0-tad17 • Bun ...
+nue3 -v        # nue3 3.3.0-tad17 • Bun ...
 ```
 
 ## Packages
@@ -50,8 +50,17 @@ nue3 -v        # nue3 3.2.0-tad17 • Bun ...
 
 ## Create a project
 
-From a checkout or a globally linked install, local templates are detected
-automatically:
+Run the interactive wizard with no arguments:
+
+```sh
+nue3 create
+```
+
+It asks for the project name, project type (minimal / content site / SPA /
+full-stack), data layer, design strategy, page transitions, and extras, then
+scaffolds and configures the project.
+
+You can also pass everything explicitly:
 
 ```sh
 # architecture shortcuts

@@ -31,7 +31,7 @@ command explicitly says otherwise. Do not hardcode drive letters.
 - Make sure a global `nue` is not an old upstream install. Prefer `nue3` from this fork.
 - Troubleshooting: if a newer option is missing (for example `--serve`), check which
   binary is running. `nue -v` may report `2.1.1-beta.3` (old global upstream); `nue3 -v`
-  should report `3.2.0-tad17`. If `nue3` is missing, run `bun link` in
+  should report `3.3.0-tad17`. If `nue3` is missing, run `bun link` in
   `packages/nuekit`.
 
 ## 1. Choose the starting template
@@ -57,8 +57,18 @@ Default choice:
 `https://github.com/tad17/nue2/raw/master/packages/templates`. Use `--dir` to
 point at an explicit template directory.
 
+With no arguments it starts the interactive wizard:
+
 ```sh
-# from the directory where the new project should be created
+nue3 create
+```
+
+The wizard collects the project name, template, data layer, design strategy,
+page transitions, and extras, then writes the configuration.
+
+Non-interactive examples:
+
+```sh
 nue3 create my-app --spa
 nue3 create my-site --mpa
 nue3 create my-app --template full
