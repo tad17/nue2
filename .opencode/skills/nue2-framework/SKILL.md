@@ -57,8 +57,8 @@ nue3 -v                 # prints Nue + Bun versions
 The fork's `package.json` exposes the binary as `nue3`; the CLI itself prints `nue3`
 in help. Do not assume a global `nue` matches this source tree.
 
-Commands in source: `serve`, `dev`, `build`, `preview`, `create`. The
-`push` command is recognized only to report that deployment is not available yet.
+Commands in source: `serve`, `dev`, `build`, `preview`, `create`. Deployment is
+roadmap-only; there is no `push` command.
 
 ## 3. Configuration cascade
 

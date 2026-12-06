@@ -19,7 +19,7 @@ export function expandArgs(args) {
 
 
 export function getArgs(argv) {
-  const commands = ['serve', 'dev', 'build', 'preview', 'create', 'push']
+  const commands = ['serve', 'dev', 'build', 'preview', 'create']
 
   // default values
   const args = { paths: [] }
@@ -241,9 +241,9 @@ async function run(args) {
     return created
   }
 
-  // push (not available in this fork yet)
-  if (cmd == 'push') {
-    console.error('The push command is not available in this fork yet.')
+  // removed commands must not fall through as file filters
+  if (!cmd && paths[0] == 'push') {
+    console.error('Unknown command: push')
     process.exitCode = 1
     return
   }

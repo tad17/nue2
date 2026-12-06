@@ -30,21 +30,10 @@ Edit a shared component and watch it update across all running sites. Change the
 
 
 ## Deployments
-Deploy your multi-site setup directly to cloud:
-
-> **Planned:** the `push` command is not part of the current CLI yet. The
-> examples below describe the intended workflow.
-
-```sh
-# Push all sites (only changed files)
-nue3 push --all
-
-→  app.acme.com   5 files    [220ms]
-→  blog.acme.com  12 files   [200ms]
-→  partners.com   8 files    [110ms]
-```
-
-Only the actual changes get **streamed** through one connection. Like everything else in Nue, deployments across multiple websites become almost instant. All `yoursite.nuejs.com` subdomains are free, with paid tiers starting at $2/month for custom domains later on.
+Deployment is planned but is **not part of the current CLI**. The intended
+workflow streams only changed files through one connection, so multi-site
+deployments stay fast. All `yoursite.nuejs.com` subdomains will be free, with
+paid tiers starting at $2/month for custom domains later on.
 
 
 ## Templates
@@ -61,12 +50,7 @@ nue3 create startup --design rams
 nue3 create blog --design muriel
 ```
 
-Templates work seamlessly with multi-site deployment:
-
-```sh
-# Push your new system
-nue3 push --all
-```
+Templates are designed to work with the planned multi-site deployment workflow.
 
 ## Analytics application
 We're building a complete analytics platform. Not a demo, not a prototype - a production application that handles millions of visitors.
