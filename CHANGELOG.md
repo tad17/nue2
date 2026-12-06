@@ -3,7 +3,7 @@
 All notable changes to this fork are recorded here. The fork is based on
 `nuejs/nue` at `eb1dead` (2025-10-23).
 
-## Unreleased
+## 3.4.0-tad17
 
 ### Added
 
@@ -37,6 +37,7 @@ All notable changes to this fork are recorded here. The fork is based on
 - `mounted()` now receives the component root in server/fake DOM as well;
   `renderNue()` reads the rendered page from the fake document body.
 - `update()` now handles the root element directly in both browser and fake DOM.
+- Bumped the minor version to `3.4.0-tad17`.
 
 ## 3.3.0-tad17
 
