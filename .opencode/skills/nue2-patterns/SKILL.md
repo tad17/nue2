@@ -7,8 +7,10 @@ description: Practical Nue2 app patterns from the full (MPA) and spa (SPA) demos
 
 Reference apps:
 
-- `e:/projects/nue2/full` — MPA content site + DHTML apps (admin, login, contact) + server API.
-- `e:/projects/nue2/spa` — client-side SPA with `state` routing and JSON-backed server.
+- `../full` — MPA content site + DHTML apps (admin, login, contact) + server API.
+- `../spa` — client-side SPA with `state` routing and JSON-backed server.
+
+Both are relative to the checkout root (a sibling of the `nue2` repository).
 
 Canonical docs live in this repo: `packages/www/docs/`. Start with
 `html-file-types.md`, `html-syntax.md`, `layout-system.md`, `state-api.md`,

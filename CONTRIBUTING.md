@@ -35,6 +35,8 @@ bun test
 - Check call sites and tests before changing behavior.
 - Follow the existing style: 2 spaces, single quotes, no semicolons, ESM.
 - `.editorconfig` and `.prettierrc.yaml` define formatting.
+- Use paths relative to the repository root in docs and skills. Do not hardcode
+  drive letters or machine-specific checkout paths.
 
 ## Windows notes
 

@@ -10,21 +10,23 @@ source of truth. The default template source is this fork (local zips when
 available, otherwise the fork's GitHub templates); never replace it with the
 upstream `nuejs/nue` URL, which can produce stale code.
 
-Fork location used below: `e:/projects/nue2/nue2`. Adjust if it moves.
+Fork location: the **checkout root** — the directory containing `AGENTS.md`,
+`packages/`, and this skill. All paths below are relative to that root unless a
+command explicitly says otherwise. Do not hardcode drive letters.
 
 ## 0. Preconditions
 
 - Bun 1.4.4+ recommended (root tests use `--isolate`; runtime engines are lower).
-- Link the fork's CLI once:
+- Link the fork's CLI once (run from the checkout root):
 
   ```sh
-  cd e:/projects/nue2/nue2/packages/nuekit
+  cd packages/nuekit
   bun link
   nue3 -v
   ```
 
-  The bin is `nue3` (not the old `nue`). If `nue3` is not on PATH, run the CLI directly:
-  `bun e:/projects/nue2/nue2/packages/nuekit/src/cli.js -v`.
+  The bin is `nue3` (not the old `nue`). If `nue3` is not on PATH, run the CLI
+  directly from the checkout root: `bun packages/nuekit/src/cli.js -v`.
 
 - Make sure a global `nue` is not an old upstream install. Prefer `nue3` from this fork.
 - Troubleshooting: if a newer option is missing (for example `--serve`), check which
@@ -56,26 +58,26 @@ Default choice:
 an explicit template directory as the second argument.
 
 ```sh
-cd e:/projects
-
-# creates ./full from the fork's full.zip
-nue3 create full e:/projects/nue2/nue2/packages/templates
+# from the directory where the new project should be created
+nue3 create full
 
 # rename to the real project name
 Rename-Item full my-app
 cd my-app
 ```
 
-Without a linked `nue3`:
+Without a linked `nue3`, run the CLI from the checkout, but create the project in
+the target directory:
 
 ```sh
-bun e:/projects/nue2/nue2/packages/nuekit/src/cli.js create spa e:/projects/nue2/nue2/packages/templates
+cd <projects-dir>
+bun <checkout>/packages/nuekit/src/cli.js create spa
 ```
 
 Alternative (copy the unzipped template directory, no zip step):
 
 ```sh
-Copy-Item -Recurse e:/projects/nue2/nue2/packages/templates/full e:/projects/my-app
+Copy-Item -Recurse <checkout>/packages/templates/full ./my-app
 ```
 
 Template names are fixed: `minimal`, `blog`, `spa`, `full`. The command creates a
@@ -84,7 +86,7 @@ directory with that name; rename it afterwards.
 ## 3. First run
 
 ```sh
-cd e:/projects/my-app
+cd my-app
 nue3              # serve, default command, http://localhost:4000
 nue3 build        # production build to .dist
 nue3 preview      # serve the built site

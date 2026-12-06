@@ -70,6 +70,7 @@ bun packages/nuekit/src/cli.js --help
 
 - `../full` — MPA content site + DHTML admin/login/contact + server API.
 - `../spa` — client-side SPA with `state` routing and JSON-backed server.
+- Paths are relative to the checkout root.
 
 ## Deeper context (load on demand)
 
