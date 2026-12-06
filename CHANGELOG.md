@@ -25,6 +25,10 @@ All notable changes to this fork are recorded here. The fork is based on
   `this.child(name)` handle.
 - Keyed lists now move existing DOM nodes instead of recreating them, preserving
   observers, focus, and component state.
+- Keyed static components get the managed `<view>` boundary automatically.
+- `mounted()` for static children now runs after the parent is inserted.
+  `window.__NUE_DEBUG__` enables warnings for re-created static components and
+  zero-size mounts.
 
 ### Changed
 

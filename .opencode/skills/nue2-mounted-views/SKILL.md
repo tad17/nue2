@@ -213,6 +213,18 @@ It is the safest way to keep an observer/state-heavy child alive across parent
 updates. `:is` can be a static component name or a data property resolving to
 one (`<view :is="viewName"/>`).
 
+A static component with a plain `key` gets the same managed boundary without
+`<view>` (`:key` is component data, not the boundary key):
+
+```html
+<gallery key="gallery" :catalogs/>
+```
+
+Unkeyed static children still use the inline path. Their `mounted()` now runs
+after insertion, but the instance is re-created when the parent re-renders. Use
+`<view>` or `key` for observers/state listeners; set
+`window.__NUE_DEBUG__ = true` to see re-creation and zero-size warnings.
+
 ## 6. Event handlers are closures
 
 `renderTag()` attaches event listeners with the **component self at render

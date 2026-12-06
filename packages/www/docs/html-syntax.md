@@ -359,10 +359,18 @@ counterpart of `this.mount()`:
 - `this.child('gallery')` returns the view handle with `call`, `update`, and
   `dispose`.
 
-`<view>` mounts after the parent is inserted, updates in place when its data
-changes, and disposes when it is removed. Prefer it over a static child
-component when the child owns observers, state listeners, or other imperative
-resources:
+A static component with a plain `key` gets the same managed boundary:
+
+```html
+<gallery key="gallery" :catalogs/>
+```
+
+Use the plain attribute for the boundary; `:key` is component data.
+
+`<view>` and keyed static components mount after the parent is inserted, update
+in place when their data changes, and dispose when they are removed. Prefer
+them over an unkeyed static child when the child owns observers, state
+listeners, or other imperative resources:
 
 ```html
 <main>
@@ -375,6 +383,11 @@ resources:
   </script>
 </main>
 ```
+
+Unkeyed static children still use the normal inline path. Their `mounted()` now
+runs after insertion, but the component instance is re-created when the parent
+re-renders. Set `window.__NUE_DEBUG__ = true` to see warnings when a static
+component is re-created or mounts with zero size.
 
 
 ## Shared scripts

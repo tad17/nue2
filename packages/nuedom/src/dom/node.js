@@ -6,6 +6,7 @@ import { domdiff } from './diff.js'
 const is_browser = typeof window == 'object'
 const DISPOSED = Symbol('nue.disposed')
 const viewHandles = new Set()
+const pendingMounted = []
 let activeTransition
 
 function transition(fn) {
@@ -43,6 +44,7 @@ export function createNode(ast, data={}, opts={}, parent) {
         else domdiff(root.firstChild, next, root)
 
         fire('updated')
+        flushMounted()
         flushViews(root)
       }
     }
@@ -104,6 +106,7 @@ export function createNode(ast, data={}, opts={}, parent) {
     const root = frag.firstChild
     is_browser ? wrap.replaceWith(root) : wrap.appendChild(root)
     fire('mounted', root)
+    flushMounted()
     flushViews(root)
     return root
   }
@@ -337,6 +340,12 @@ export function createNode(ast, data={}, opts={}, parent) {
     const comp = findComponent(ast, self)
     if (!comp) return renderHTML(renderClientStub(ast.tag, attr_data))
 
+    // keyed static components get a managed view boundary
+    if (ast.attr?.some(a => a.name == 'key' && !a.is_data)) {
+      const name = ast.is || ast.tag
+      return renderView({ ...ast, is: name, is_view: true }, self)
+    }
+
     const tag = ast.mount && ast.tag != 'template' ? ast.tag : comp.is ? comp.tag : 'div'
 
     const block = createNode(
@@ -345,10 +354,14 @@ export function createNode(ast, data={}, opts={}, parent) {
       opts,
       createNode(ast, self, opts, parent)
     )
+    block.name = ast.is || ast.tag
 
     const frag = block.render()
     block.fire('onmount', frag.firstChild)
-    block.fire('mounted')
+
+    if (is_browser) pendingMounted.push(block)
+    else block.fire('mounted')
+
     return frag
   }
 
@@ -464,6 +477,27 @@ function mountView(wrapper, view) {
   }
 
   return handle
+}
+
+function flushMounted() {
+  const debug = is_browser && window.__NUE_DEBUG__
+
+  for (const block of pendingMounted.splice(0)) {
+    const el = block.root
+
+    if (el?.isConnected) {
+      if (debug && !el.clientWidth && !el.clientHeight) {
+        console.warn(`[nue] "${block.name}" mounted with zero size`)
+      }
+      block.fire('mounted')
+
+    } else {
+      if (debug) {
+        console.warn(`[nue] static component "${block.name}" was re-created; use <view> or key`)
+      }
+      block.dispose()
+    }
+  }
 }
 
 function flushViews(root) {

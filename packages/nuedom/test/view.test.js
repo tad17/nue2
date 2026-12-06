@@ -77,6 +77,36 @@ test('view disposes when removed', () => {
   expect(globalThis.__cleaned).toBe(1)
 })
 
+test('keyed static component gets a managed view boundary', () => {
+  const root = clickable(`
+    <main>
+      <button :onclick="change">change</button>
+      <gallery key="gallery" :catalogs/>
+      <script>
+        this.catalogs = [1]
+        change() { this.catalogs = [1, 2] }
+      </script>
+    </main>
+
+    <article :is="gallery">
+      <p>{ catalogs.length }</p>
+      <script>
+        this.catalogs ||= []
+        globalThis.__created++
+      </script>
+    </article>
+  `)
+
+  expect(root.html).toInclude('data-nue-view="gallery"')
+  expect(root.html).toInclude('<p>1</p>')
+  expect(globalThis.__created).toBe(1)
+
+  root.click('button')
+
+  expect(root.html).toInclude('<p>2</p>')
+  expect(globalThis.__created).toBe(1)
+})
+
 test('view resolves dynamic :is from data', () => {
   const root = clickable(`
     <main>
