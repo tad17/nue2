@@ -8,8 +8,14 @@ All notable changes to this fork are recorded here. The fork is based on
 ### Added
 
 - `nue3 create` now finds the fork's local templates automatically when running
-  from a checkout or a `bun link` install.
+  from a checkout or a `bun link` install, and falls back to this fork's
+  templates on GitHub.
 - Root README, contributing guide, package scripts, and this changelog.
+- Per-package `test` scripts using Bun's isolated test runner.
+- `exports`, `bugs`, `engines`, and explicit `files` entries for every package,
+  plus fixed extensionless `main` fields in `nue-edgeserver` and `nueyaml`.
+- Regenerated `packages/templates/*.zip` from their source directories.
+- `PUBLISHING.md` with the npm name status and release checklist.
 
 ### Fixed
 
@@ -20,11 +26,14 @@ All notable changes to this fork are recorded here. The fork is based on
   runs test files isolated (`--isolate`) so shared globals such as `document`
   cannot leak between files.
 - `nue3` help text and `create` usage now use the `nue3` command name.
+- Root `README.md` is stored as a regular file, not a symlink that broke
+  macOS checkouts.
+- `nue3 push` no longer imports the unpublished `nuepush` package; it exits
+  with a clear "not available yet" message.
 
 ### Changed
 
-- `nue3 create` defaults to `tad17/nue2` templates instead of upstream
-  `nuejs/nue`.
+- Documentation and skill command examples use `nue3` and install `nue3-kit`.
 - Package metadata points at this fork.
 
 ## 3.0.0-beta-tad17

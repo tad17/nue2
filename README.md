@@ -100,6 +100,7 @@ See [CHANGELOG.md](CHANGELOG.md) for details.
 - Published docs: <https://nuejs.org/docs/>
 - Agent/contributor context: [AGENTS.md](AGENTS.md)
 - Contribution workflow: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Publishing notes and npm name status: [PUBLISHING.md](PUBLISHING.md)
 
 ## License
 

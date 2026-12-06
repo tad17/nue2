@@ -53,6 +53,7 @@ code, run the suite on Windows as well as Linux.
   a template.
 - Website/docs content lives in `packages/www`.
 - CLI/docs drift is a bug: if behavior changes, update the matching docs.
+- Package names and the npm publishing checklist are in [PUBLISHING.md](PUBLISHING.md).
 
 ## License
 
