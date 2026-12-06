@@ -68,10 +68,10 @@ npm publish --access public
 ```
 
 Use the same version for the whole fork release, and tag the repository
-(`v3.0.0-beta-tad17`) after the last package is published.
+(`v3.1.0-beta-tad17`) after the last package is published.
 
 ## Versioning
 
-`nue3-kit` is currently `3.0.0-beta-tad17`. Keep the `-tad17` prerelease suffix
+`nue3-kit` is currently `3.1.0-beta-tad17`. Keep the `-tad17` prerelease suffix
 until the fork's first stable release so it cannot be confused with upstream
 Nue 3 builds.

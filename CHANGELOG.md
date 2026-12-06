@@ -3,7 +3,7 @@
 All notable changes to this fork are recorded here. The fork is based on
 `nuejs/nue` at `eb1dead` (2025-10-23).
 
-## Unreleased
+## 3.1.0-beta-tad17
 
 ### Added
 
@@ -33,6 +33,8 @@ All notable changes to this fork are recorded here. The fork is based on
 
 ### Changed
 
+- Bumped the minor version to `3.1.0-beta-tad17` so CLI output distinguishes
+  this fork's releases.
 - Documentation and skill command examples use `nue3` and install `nue3-kit`.
 - Package metadata points at this fork.
 
