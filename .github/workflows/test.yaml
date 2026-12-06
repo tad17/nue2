@@ -15,9 +15,12 @@ on:
       - packages/www/**
   workflow_dispatch:
 
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
-    if: ${{ github.repository_owner == 'nuejs' || github.event_name == 'workflow_dispatch' }}
     strategy:
       matrix:
         os: ['ubuntu-22.04', 'macos-latest', 'windows-latest']
@@ -31,5 +34,5 @@ jobs:
       - name: Install and test with Bun
         run: |
           bun -v
-          bun install
+          bun install --frozen-lockfile
           bun test --coverage
