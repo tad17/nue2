@@ -228,17 +228,30 @@ this.mount('user-profile', root, userData)
 
 ### Component cleanup
 
-When you mount a new component, the previous component is automatically unmounted and cleaned up. No manual cleanup needed:
+`this.mount()` owns the view it creates. When a new view replaces it, Nue calls
+the old view's `onunmount` or `dispose` hook, runs its `this.cleanup()`
+callbacks, and removes the root:
 
-```javascript
-// This automatically unmounts the previous component
-state.on('view', ({ view }) => {
-  const container = this.querySelector('main')
+```html
+<script>
+  mounted() {
+    this.cleanup(state.on('view', ({ view }) => {
+      this.mount(view == 'settings' ? 'settings-page' : 'dashboard', 'article')
+    }))
+  }
 
-  // Previous component is cleaned up automatically
-  this.mount(view == 'settings' ? 'settings-page' : 'dashboard', container)
-})
+  onunmount() {
+    // optional imperative cleanup
+  }
+</script>
 ```
+
+`state.on()` returns an unsubscribe function. `this.cleanup(fn)` registers any
+other cleanup (observers, timers, external subscriptions).
+
+Static child components declared directly in a template are not tracked this
+way. If a child owns an observer or a state listener, either make it a mounted
+view or clean up explicitly.
 
 This mounting system is what makes Nue SPAs feel like traditional multi-page sites while maintaining the performance benefits of client-side routing.
 

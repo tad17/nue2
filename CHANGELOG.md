@@ -3,6 +3,26 @@
 All notable changes to this fork are recorded here. The fork is based on
 `nuejs/nue` at `eb1dead` (2025-10-23).
 
+## Unreleased
+
+### Added
+
+- `this.mount()` returns a view handle with `root`, `self`, `update`, `call`,
+  and `dispose`; supports `{ reuse, key, transition }` and a target fallback
+  for repeated mounts.
+- `this.child(name)` returns a mounted view handle by name.
+- `this.cleanup(fn)` plus `onunmount`/`dispose` hooks for managed views.
+- `this.onResize(fn, target?)` and `this.busy(flag)` component helpers.
+- `update(data, { transition: true })` and
+  `mount(..., { transition: true })` for view transitions.
+- `state.on()` returns an unsubscribe function.
+
+### Changed
+
+- `mounted()` now receives the component root in server/fake DOM as well;
+  `renderNue()` reads the rendered page from the fake document body.
+- `update()` now handles the root element directly in both browser and fake DOM.
+
 ## 3.3.0-tad17
 
 ### Added

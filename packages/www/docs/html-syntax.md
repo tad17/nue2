@@ -271,14 +271,30 @@ Event handlers update automatically, but async operations or external events (li
 **Client-only** - Mount components programmatically inside a single-page app:
 
 ```javascript
-this.mount(name, target, data)
+const view = this.mount(name, target, data, options)
 ```
 
 **name** - Component name
 
-**target** - DOM element or CSS selector
+**target** - DOM element or CSS selector. After the first mount the target is
+optional: when the original target was replaced, the previous view root is used.
 
-**data** - Optional data to pass to component
+**data** - Optional data to pass to the component
+
+**options** - `{ reuse, key, transition }`:
+- `reuse: true` updates the existing view instead of remounting it
+- `key` allows several views of the same component under one parent
+- `transition: true` wraps the mount in `document.startViewTransition`
+
+`this.mount()` returns a view handle:
+
+```javascript
+view.root      // component root element
+view.self      // component data and methods
+view.update(data, { transition: true })
+view.call('layout')       // imperative parent → child command
+view.dispose()            // run onunmount/dispose + cleanup, remove root
+```
 
 ```html
 <my-app>
@@ -287,12 +303,30 @@ this.mount(name, target, data)
 
   <script>
     state.on('id', ({ id }) => {
-      this.mount(id ? 'user-details' : user-list', 'article')
+      this.view = this.mount(id ? 'user-details' : 'user-list', 'article')
     })
   </script>
 
 </my-app>
 ```
+
+Repeated mounts can update in place:
+
+```js
+this.mount('gallery', 'article', { catalogs })
+this.mount('gallery', { images }, { reuse: true })
+```
+
+`this.child(name)` returns the handle of a mounted view without keeping the
+original return value:
+
+```js
+this.child('gallery')?.call('layout')
+```
+
+Imperative calls are for commands (focus, open, layout, scroll), not for data
+flow. Data flows down through props; changes flow up through `state` or
+callbacks. There is no general `ref` system for static children.
 
 See [single-page apps](/docs/single-page-apps) for routing patterns.
 

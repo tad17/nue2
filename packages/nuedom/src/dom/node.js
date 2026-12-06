@@ -4,28 +4,80 @@
 import { domdiff } from './diff.js'
 
 const is_browser = typeof window == 'object'
+const DISPOSED = Symbol('nue.disposed')
+let activeTransition
+
+function transition(fn) {
+  if (!is_browser || !document.startViewTransition) return fn()
+  if (typeof matchMedia == 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return fn()
+
+  activeTransition?.skipTransition?.()
+  const vt = document.startViewTransition(fn)
+
+  // the transitions.js fallback returns whatever fn() returns
+  if (!vt?.finished) return vt
+
+  activeTransition = vt
+  vt.finished.catch(() => {}).finally(() => {
+    if (activeTransition === vt) activeTransition = null
+  })
+  return vt
+}
 
 
 export function createNode(ast, data={}, opts={}, parent) {
   const { script } = ast
+  const cleanups = []
   let root
 
-  function update(values) {
+  function update(values, options={}) {
     if (values) Object.assign(self, values)
 
-    if (fire('onupdate') !== false) {
-      const next = render(ast, self).firstChild
+    const run = () => {
+      if (fire('onupdate') !== false && root) {
+        const next = render(ast, self).firstChild
 
-      // Domino: cannot be swapped (TODO: check with fakedom)
-      if (is_browser || parent) domdiff(root, next, root.parentNode)
-      else domdiff(root.firstChild, next, root)
+        // Domino: cannot be swapped (TODO: check with fakedom)
+        if (root.parentNode) domdiff(root, next, root.parentNode)
+        else domdiff(root.firstChild, next, root)
 
-      fire('updated')
+        fire('updated')
+      }
     }
+
+    return options.transition ? transition(run) : run()
   }
 
   // Object.assign(self, getAttrData(ast, self))
   const self = { ...data, ...opts.globals, ...getAttrData(ast, data), update, parent }
+
+  self.cleanup = fn => {
+    if (typeof fn == 'function') cleanups.push(fn)
+  }
+
+  self.busy = function(flag = true) {
+    const el = self.root
+    if (el?.setAttribute) el.setAttribute('aria-busy', flag ? 'true' : 'false')
+  }
+
+  self.onResize = function(fn, target) {
+    if (typeof ResizeObserver != 'function') return
+    if (typeof target == 'string') target = self.root?.querySelector(target)
+    target ||= self.root
+    if (!target) return
+
+    let last
+    const ro = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect
+      if (last && last.width === width && last.height === height) return
+      last = { width, height }
+      fn({ width, height, entry })
+    })
+
+    ro.observe(target)
+    self.cleanup(() => ro.disconnect())
+    return ro
+  }
 
 
   if (script) {
@@ -49,19 +101,105 @@ export function createNode(ast, data={}, opts={}, parent) {
     const frag = render(ast, self)
     const root = frag.firstChild
     is_browser ? wrap.replaceWith(root) : wrap.appendChild(root)
-    if (is_browser) fire('mounted', root)
+    fire('mounted', root)
     return root
   }
 
-  self.mount = function(name, wrap, data) {
-    if (typeof wrap == 'string') wrap = root?.querySelector(wrap)
+  function dispose() {
+    if (self[DISPOSED]) return
+    self[DISPOSED] = true
+
+    try {
+      const unmount = self.onunmount || self.dispose
+      if (typeof unmount == 'function') unmount.call(self)
+    } finally {
+      self.busy?.(false)
+      cleanups.splice(0).forEach(fn => fn())
+      const el = root || self.root
+      if (el?.parentNode) el.parentNode.removeChild(el)
+    }
+  }
+
+  self.mount = function(name, wrap, data, options={}) {
+    // mount(name, data, options) when the target is already registered
+    if (wrap && typeof wrap == 'object' && !wrap.nodeType && !wrap.tagName && typeof wrap.querySelector != 'function') {
+      options = data || {}
+      data = wrap
+      wrap = undefined
+    }
+
+    const key = options.key || name
+    const host = root || self.root || self
+    const views = host._nueViews || (host._nueViews = {})
+    let prev = views[key]
+
+    if (typeof wrap == 'string') wrap = host.querySelector?.(wrap)
+
+    // A previous mount replaced its target. Reuse its root as the new target.
+    if (!wrap && prev?.root?.parentNode) wrap = prev.root
+
+    if (!wrap) {
+      console.warn(`[nue] mount target not found: "${name}"`)
+      return
+    }
+
+    if (prev && options.reuse) {
+      if (prev.self[DISPOSED]) delete views[key]
+      else {
+        prev.self.update(data)
+        return prev.handle
+      }
+    }
+
     const ast = opts.deps?.find(c => name == (c.is || c.tag))
+    if (!ast) {
+      console.warn(`[nue] component not found: "${name}"`)
+      return
+    }
 
     // convert to <div> (TODO: do this at compile time)
     if (ast.is_custom) { ast.is = ast.tag; ast.tag = 'div'; delete ast.is_custom }
 
     const block = createNode(ast, data, opts, self)
-    block.mount(wrap)
+    let mountedRoot
+
+    const run = () => { mountedRoot = block.mount(wrap) }
+    options.transition ? transition(run) : run()
+
+    const dispose = () => {
+      block.dispose()
+      if (views[key]?.handle === handle) delete views[key]
+    }
+
+    const handle = {
+      name,
+      key,
+      get root() { return mountedRoot },
+      self: block.self,
+      update: (values, updateOptions) => block.self.update(values, updateOptions),
+      call: (method, ...args) => {
+        const fn = block.self[method]
+        if (typeof fn != 'function') {
+          console.warn(`[nue] "${name}.${method}" is not a function`)
+          return
+        }
+        return fn.apply(block.self, args)
+      },
+      dispose,
+    }
+
+    views[key] = { handle, self: block.self, root: mountedRoot }
+
+    // Dispose the old view after the new one is mounted, so replacing the
+    // old root keeps the new view in the same place.
+    prev?.handle.dispose()
+
+    return handle
+  }
+
+  self.child = function(name, key = name) {
+    const host = root || self.root || self
+    return host._nueViews?.[key]?.handle
   }
 
 
@@ -209,7 +347,7 @@ export function createNode(ast, data={}, opts={}, parent) {
   }
 
   return {
-    mount, update, render, ast, self, fire, get root() { return root },
+    mount, update, render, ast, self, fire, dispose, get root() { return root },
   }
 }
 

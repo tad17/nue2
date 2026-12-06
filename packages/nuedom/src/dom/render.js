@@ -4,8 +4,8 @@ import { parseNue } from '../compiler/document.js'
 import { createNode } from './node.js'
 
 function renderAST(ast, opts={}) {
-  const { root } = mountAST(ast, opts)
-  return root.innerHTML
+  mountAST(ast, opts)
+  return global.document.body.innerHTML
 }
 
 export function renderNue(template, opts={}) {

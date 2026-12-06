@@ -29,12 +29,14 @@ export const api = {
 
   on(names, fn) {
     const i = getFnIndex(names, fn)
-    fns[i >= 0 ? i : fns.length] = { names, fn }
+    const j = i >= 0 ? i : getFnSourceIndex(names, fn)
+    fns[j >= 0 ? j : fns.length] = { names, fn }
+    return () => api.off(names, fn)
   },
 
   off(names, fn) {
     const i = getFnIndex(names, fn)
-   if (i >= 0) fns.splice(i, 1)
+    if (i >= 0) fns.splice(i, 1)
   },
 
   emit(name, val) {
@@ -159,6 +161,10 @@ function save(changes) {
 
 
 function getFnIndex(names, fn) {
+  return fns.findIndex(el => el.names == names && el.fn === fn)
+}
+
+function getFnSourceIndex(names, fn) {
   return fns.findIndex(el => el.names == names && el.fn.toString() == fn.toString())
 }
 

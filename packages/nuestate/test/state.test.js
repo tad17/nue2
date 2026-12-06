@@ -55,6 +55,33 @@ describe('event emitting', () => {
     expect(api.data).toEqual({ foo: true, bar: true })
   })
 
+  test('on returns unsubscribe', () => {
+    api.setup({ memory: ['foo'] })
+
+    let count = 0
+    const off = api.on('foo', () => count++)
+
+    api.set({ foo: 1 })
+    off()
+    api.set({ foo: 2 })
+
+    expect(count).toBe(1)
+  })
+
+  test('unsubscribe keeps a newer same-source listener', () => {
+    api.setup({ memory: ['foo'] })
+
+    let count = 0
+    const make = () => () => count++
+    const off = api.on('foo', make())
+    api.on('foo', make())
+
+    off()
+    api.set({ foo: 1 })
+
+    expect(count).toBe(1)
+  })
+
   test('duplicates', () => {
     api.setup({ memory: ['foo'] })
 

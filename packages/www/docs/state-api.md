@@ -157,7 +157,15 @@ state.setup({
 Listen to state changes with event handlers.
 
 ```javascript
-state.on(properties, callback)
+const off = state.on(properties, callback)
+```
+
+`state.on()` returns an unsubscribe function. Call it when the component or
+view that registered the listener is disposed:
+
+```javascript
+const off = state.on('search', handleSearch)
+off()
 ```
 
 ### Single property
@@ -177,7 +185,7 @@ state.on('search filter page', (changes) => {
 })
 ```
 
-**Note:** `state.on()` replaces any previous listener with the same property names, so you don't need to call `state.off()` to avoid duplicate listeners.
+**Note:** `state.on()` replaces a previous listener with the same property names and the same function source. Use the returned unsubscribe function when a view is disposed.
 
 ### Callback parameter
 

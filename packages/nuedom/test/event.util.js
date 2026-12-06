@@ -12,7 +12,7 @@ export function clickable(template, data) {
     const el = root.querySelector(selector)
     el?.dispatchEvent({ type: 'click' })
   }
-  return { block, click, get html() { return root.innerHTML || '' } }
+  return { block, click, get html() { return root.outerHTML || '' } }
 }
 
 

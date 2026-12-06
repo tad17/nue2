@@ -145,16 +145,26 @@ Rules:
 
 ## 4. Mount contract
 
-- `this.mount(name, target, data)` **replaces** `target` with the component root.
-- A string target is resolved against the component's cached `root`
-  (`node.js:56-65`). Pass an element when in doubt.
-- `self.mount()` returns `undefined` in the shipped runtime. Do not write
-  `const view = this.mount(...)`. Use a module-level `active` or an `onready`
-  callback passed in `data`.
+- `this.mount(name, target, data, options)` **replaces** `target` with the
+  component root and returns a view handle:
+  `{ root, self, update, call, dispose }`.
+- `view.call('layout', ...args)` (or `view.self.layout()`) is the supported way
+  for a parent to run an imperative child command. Use it for commands
+  (focus, open, layout, scroll), not for data flow. There is no general `ref`
+  system for static children.
+- `this.child(name)` returns a mounted view handle by name, so the parent does
+  not have to keep the original return value.
+- `{ reuse: true }` updates the existing view instead of remounting it.
+  After the first mount the target is optional: if the target was replaced,
+  the previous view root is used.
+- `{ key }` allows multiple views of the same component under one parent;
+  `{ transition: true }` wraps the mount in a view transition.
+- A string target is resolved against the component's cached `root`.
+  Pass an element when in doubt.
 - The target survives repeated mounts only if the view root tag matches the
   target tag. `article` → `article` is the safe pattern used by
-  `full/admin` and `spa`. If the next view has a different root tag, the next
-  string selector will not resolve; keep a stable wrapper or pass the element.
+  `full/admin` and `spa`. With the managed view registry, the target is only
+  needed for the first mount.
 - `this.mount` mutates a custom-root AST to a `div` on first use. Style
   components by class, not by custom tag.
 
@@ -211,37 +221,34 @@ inside handlers attached to long-lived nodes.
 
 ## 7. Lifecycle and cleanup
 
-There is **no `unmounted()` hook** in the shipped runtime. `this.mount` only
-replaces DOM; it does not call cleanup, and `state.on` listeners are not
-removed. The docs claim automatic cleanup; the source does not.
-
-Use a module-level active instance:
+Managed views get a real cleanup contract:
 
 ```js
-let active
-
 mounted() {
-  active?.dispose()   // old instance may still be referenced
-  active = this
-  ...
+  this.cleanup(state.on('catalog page', () => this.load()))
+  this.cleanup(() => this.ro?.disconnect())
 }
 
-dispose() {
-  this.disposed = true
-  if (this.applyState) state.off('catalog page', this.applyState)
-  this.ro?.disconnect()
-  this.ro = null
-  if (this.bpOpen) bp?.close()
-  if (active === this) active = null
+onunmount() {
+  // optional imperative cleanup
 }
 ```
 
-Also:
-
+- `this.mount()` calls the old view's `onunmount` (or `dispose`) when it
+  replaces or disposes it, then runs every `this.cleanup(fn)` callback and
+  removes the root.
+- `state.on()` returns an unsubscribe function. Register it with
+  `this.cleanup(off)`, or call it from `onunmount`.
+- `this.onResize(fn, target?)` sets up a `ResizeObserver` and registers its
+  disconnect automatically. It passes `{ width, height, entry }` and skips
+  duplicate dimensions.
+- Static child components declared directly in a template are still not
+  tracked. If a static child owns an observer or state listener, make it a
+  mounted view or clean up manually.
 - Guard in-flight requests: `if (this.disposed || req !== this.req) return`.
 - `state.on` dedupes by names + function source; `state.off` must receive the
-  same function reference. Register in `mounted()` after disposing the old
-  instance, not in the component script body.
+  same function reference. With the returned `off`, this is no longer
+  error-prone.
 - A page unload hook is usually unnecessary; browser GC handles the final DOM.
   Do not disconnect observers on `pagehide` if bfcache restore matters.
 - BiggerPicture has no public `destroy()`; keep one shared instance and call
@@ -284,7 +291,25 @@ Also:
    `document.startViewTransition()` yourself around the final DOM update.
    Avoid `<a>` for these controls unless you accept the full remount.
 
-Data-aware transition recipe:
+Managed views have a built-in option:
+
+```js
+this.update({ images, pictures, galleryHeight }, { transition: true })
+this.mount('gallery', 'article', data, { transition: true })
+```
+
+The runtime handles `document.startViewTransition`, the reduced-motion check,
+skipping an active transition, and `finished` rejection. `this.busy(true)` sets
+`aria-busy="true"` on the view root; style it with a progress cursor:
+
+```css
+[aria-busy="true"],
+[aria-busy="true"] * {
+  cursor: progress !important;
+}
+```
+
+If you need the manual form:
 
 ```js
 async load() {
@@ -328,7 +353,7 @@ async load() {
 | Gallery empty until resize | `#gallery` was replaced by a conditional sibling; cached node/RO detached |
 | `clientWidth === 0` in load | measured detached node; conditional siblings or `mounted` before insertion |
 | `this.mount` target missing on second swap | view root tag differs from target tag |
-| `this.mount` result is undefined | `self.mount` does not return the instance |
+| `this.mount` result is undefined | running an older runtime; use the returned handle or `this.child(name)` |
 | Button uses old max/page | stale handler closure; use live state/module value |
 | `state.on` runs after view replacement | missing `dispose` / `state.off` |
 | `state.init()` does not load | route does not match current pathname; canonicalize first |
