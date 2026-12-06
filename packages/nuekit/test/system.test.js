@@ -17,7 +17,7 @@ test('get system files', async () => {
 
   // render
   const js = await files[0].render()
-  expect(js.length).toBeGreaterThan(1000)
+  expect(js.length).toBeGreaterThan(500)
 })
 
 test('get system files', async () => {

@@ -175,7 +175,9 @@ test('Minify JS', async () => {
     }
     await test()
   `
-  expect(await minifyJS(code)).toStartWith('var')
+  const minified = await minifyJS(code)
+  expect(minified.length).toBeLessThan(code.length)
+  expect(minified).toContain('/@nue/nue.js')
 })
 
 

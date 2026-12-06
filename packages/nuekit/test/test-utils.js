@@ -1,6 +1,6 @@
 
-import { writeFile, mkdir, rmdir } from 'node:fs/promises'
-import { join } from 'node:path'
+import { writeFile, mkdir, rm } from 'node:fs/promises'
+import { join, resolve } from 'node:path'
 
 import { fswalk } from '../src/tools/fswalk'
 import { createFile } from '../src/file'
@@ -29,7 +29,7 @@ export async function write(path, content) {
 
   // create subdir
   const i = path.lastIndexOf('/')
-  if (i > 0) await await mkdir(join(testDir, path.slice(0, i)), { recursive: true })
+  if (i > 0) await mkdir(join(testDir, path.slice(0, i)), { recursive: true })
 
   // write file
   await writeFile(join(testDir, path), content)
@@ -46,7 +46,8 @@ function toYAML(data) {
 
 export async function removeAll() {
   try {
-    await rmdir(testDir, { recursive: true, force: true })
+    // Bun on Windows does not remove paths starting with "./", so resolve first
+    await rm(resolve(testDir), { recursive: true, force: true, maxRetries: 3, retryDelay: 50 })
   } catch (error) {}
 }
 
