@@ -54,24 +54,29 @@ Default choice:
 
 `nue3 create` uses the fork's local templates when running from a checkout or a
 `bun link` install; otherwise it downloads them from
-`https://github.com/tad17/nue2/raw/master/packages/templates`. You can still pass
-an explicit template directory as the second argument.
+`https://github.com/tad17/nue2/raw/master/packages/templates`. Use `--dir` to
+point at an explicit template directory.
 
 ```sh
 # from the directory where the new project should be created
-nue3 create full
+nue3 create my-app --spa
+nue3 create my-site --mpa
+nue3 create my-app --template full
 
-# rename to the real project name
-Rename-Item full my-app
-cd my-app
+# Bun-style: template first, project name second
+nue3 create spa my-app
 ```
+
+`--mpa` maps to the `blog` template. If the project name is omitted, the
+template name is used as the directory name. `--force` overwrites an existing
+directory.
 
 Without a linked `nue3`, run the CLI from the checkout, but create the project in
 the target directory:
 
 ```sh
 cd <projects-dir>
-bun <checkout>/packages/nuekit/src/cli.js create spa
+bun <checkout>/packages/nuekit/src/cli.js create my-app --spa
 ```
 
 Alternative (copy the unzipped template directory, no zip step):
@@ -80,8 +85,8 @@ Alternative (copy the unzipped template directory, no zip step):
 Copy-Item -Recurse <checkout>/packages/templates/full ./my-app
 ```
 
-Template names are fixed: `minimal`, `blog`, `spa`, `full`. The command creates a
-directory with that name; rename it afterwards.
+Template names are fixed: `minimal`, `blog`, `spa`, `full`. `mpa` is an alias
+for `blog`.
 
 ## 3. First run
 

@@ -54,20 +54,27 @@ From a checkout or a globally linked install, local templates are detected
 automatically:
 
 ```sh
-nue3 create minimal
-nue3 create blog
-nue3 create spa
-nue3 create full
+# architecture shortcuts
+nue3 create my-app --spa
+nue3 create my-site --mpa
+
+# explicit template
+nue3 create my-app --template full
+
+# Bun-style: template first, project name second
+nue3 create spa my-app
+
+# explicit local template directory
+nue3 create my-app --spa --dir path/to/nue2/packages/templates
 ```
 
-You can also point at the template directory explicitly:
-
-```sh
-nue3 create minimal path/to/nue2/packages/templates
-```
+`--mpa` uses the `blog` starter (a content-focused multi-page site). Use
+`--template full` for the full MPA + admin/login stack. If the project name is
+omitted, the template name is used as the directory name. `--force` overwrites
+an existing project directory.
 
 The fork's templates are used by default. Do not scaffold from the upstream
-`nuejs/nue` template URL — it is stale.
+`nuejs/nue` template URL - it is stale.
 
 ## Tests
 

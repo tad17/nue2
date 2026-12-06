@@ -10,6 +10,11 @@ All notable changes to this fork are recorded here. The fork is based on
 - `nue3 create` now finds the fork's local templates automatically when running
   from a checkout or a `bun link` install, and falls back to this fork's
   templates on GitHub.
+- `nue3 create` accepts an explicit project name and `--spa`, `--mpa`,
+  `--template`, `--dir`, and `--force` options. Both `nue3 create my-app --spa`
+  and Bun-style `nue3 create spa my-app` work.
+- `nue3 create` extracts through a temp directory, so the project directory can
+  have any name/path and is not tied to the template name.
 - Root README, contributing guide, package scripts, and this changelog.
 - Per-package `test` scripts using Bun's isolated test runner.
 - `exports`, `bugs`, `engines`, and explicit `files` entries for every package,

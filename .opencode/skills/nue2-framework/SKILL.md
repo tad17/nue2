@@ -34,7 +34,10 @@ engines are lower.
 
 ```bash
 bun install --global nue3-kit
-nue3 create minimal|blog|spa|full
+nue3 create my-app --spa
+nue3 create my-site --mpa
+nue3 create my-app --template full
+nue3 create spa my-app  # Bun-style
 nue3                    # serve/dev, default port 4000
 nue3 dev                # same as serve
 nue3 serve              # alias

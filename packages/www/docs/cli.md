@@ -68,11 +68,30 @@ This serves the built files from `.dist` directory.
 Create a new project from a starter template:
 
 ```bash
-# minimal, blog, spa, or full
-nue3 create blog
+# named projects with an architecture shortcut
+nue3 create my-app --spa
+nue3 create my-site --mpa
+
+# specific template
+nue3 create my-app --template full
+
+# Bun-style: template first, project name second
+nue3 create spa my-app
 ```
 
-This extracts a downloaded template to a new directory. Issue `nue3` from the directory and the newly created site is served at http://localhost:4000
+Options:
+
+```text
+--spa                 Use the SPA starter
+--mpa                 Use the MPA (blog) starter
+--template <name>     minimal | blog | spa | full | mpa
+--dir <path>          Directory containing local template zips
+--force               Overwrite an existing project directory
+```
+
+If the project name is omitted (`nue3 create spa`), the template name is used
+as the directory name. Issue `nue3` from the new directory and the site is
+served at http://localhost:4000
 
 
 ## Global options
