@@ -19,7 +19,7 @@ defaults to the upstream template URL — always pass the fork's local `packages
 directory (see the `nue2-new-project` skill).
 
 Current branch: `master` (the former `fix-windows-paths` work was merged into it). Package metadata currently says
-`nue3-kit 3.1.0-beta-tad17`; older notes about Nue 2.x may be stale. Verify the source.
+`nue3-kit 3.1.0-tad17`; older notes about Nue 2.x may be stale. Verify the source.
 
 ## Mental model
 
@@ -38,7 +38,7 @@ bun packages/nuekit/src/cli.js --help
 ```
 
 - Install this source globally: `cd packages/nuekit && bun link`, then `nue3`.
-- Verify the fork: `nue3 -v` should print `3.1.0-beta-tad17`. A global `nue` may be the
+- Verify the fork: `nue3 -v` should print `3.1.0-tad17`. A global `nue` may be the
   abandoned 2.x install (`2.1.1-beta.3`) and will not have newer options such as `--serve`.
 - Tests: `bun install && bun test --isolate`. Focused: `bun test --isolate packages/<pkg>/test`.
   Each package also has `bun run test` (isolated). Bun `>= 1.4.4` is required for

@@ -10,7 +10,7 @@ Local copies of the same pages: `packages/www/docs/*.md` in this repo.
 Read the local file when exact detail matters; it is the fastest source.
 
 The website mixes Nue 2.x material with upcoming 3.0. This repo is
-`nue3-kit 3.1.0-beta-tad17`. Verify behavior in the source before promising it.
+`nue3-kit 3.1.0-tad17`. Verify behavior in the source before promising it.
 
 ## 1. Toolchain
 
