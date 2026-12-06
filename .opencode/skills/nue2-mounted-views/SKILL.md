@@ -256,28 +256,28 @@ onunmount() {
 
 ## 8. State routing details
 
-- `route` params use `history.pushState` (back/forward works).
-  `query` params use `history.replaceState` (no new history entries).
-- `state.set({ catalog, page: 1 })` batches two changes into one `fire` and one
-  URL update. Prefer it to two setters.
+- `state.navigate({ catalog, page: 1 })` batches two changes into one `fire`
+  and one URL update. Prefer it to two setters.
+- `state.href(values)` builds a route/query URL for `<a href>` and deep links.
+- `route` params use `history.pushState` (back/forward works). `query` params
+  use `history.replaceState` by default; pass `{ history: 'push' }` to
+  `state.navigate` or set `history: 'push'` in `state.setup` for query history.
 - `state` coerces numeric-looking URL strings to numbers (`"103"` → `103`).
   Compare catalog keys with `==` or normalize both sides.
-- `state.init()` only fires URL-backed keys. A route that does not match the
-  current pathname produces an empty change set, so canonicalize first.
+- `state.init({ canonical: true, defaults, valid })` fills missing route
+  values, rejects invalid values, and replaces the URL with the canonical
+  route. This replaces the manual `history.replaceState` dance for `/`.
 - If a view is mounted after `state.init()`, its listener misses the initial
   event. Mount first, then init, or load once from the view's `mounted()`.
 - `autolink` and `site.view_transitions` add click interception for `<a>`.
   See the transition section before adding links to a state-driven view.
 - Root `index.html` with no `.md` files is treated as an SPA and pulls the
-  whole tree into the page asset graph. Add root `app.yaml` excludes for
-  non-browser assets:
-
-  ```yaml
-  exclude: ['@shared/server', 'test']
-  ```
-
-  Without it the dev page imports the Bun server module and `bun:test` in the
-  browser.
+  whole tree into the page asset graph. The runtime now honors the site ignore
+  list, so `@shared/server` and skipped test dirs are not added to page
+  scripts. Add `app.yaml` excludes only for custom non-browser assets.
+- `site.spa: true` makes `nue3 preview` serve `index.html` for extensionless
+  routes such as `/gallery/103/1`; without it preview returns 404 on a hard
+  refresh while the dev server works.
 
 ## 9. View transitions
 
@@ -358,8 +358,8 @@ async load() {
 | `state.on` runs after view replacement | missing `dispose` / `state.off` |
 | `state.init()` does not load | route does not match current pathname; canonicalize first |
 | Double fetch on navigation | `state.init` plus view `mounted` both load; choose one trigger |
-| Deep link 404 in `nue3 preview` | static preview has no SPA fallback; dev server only (same as `spa` demo) |
-| Dev console error `module specifier "bun"` | root SPA pulled server/test into the page graph; add `app.yaml` exclude |
+| Deep link 404 in `nue3 preview` | set `site.spa: true` (or add a 404 fallback) |
+| Dev console error `module specifier "bun"` | custom non-browser assets in the page graph; add `app.yaml` exclude |
 
 ## 11. Reference implementation
 

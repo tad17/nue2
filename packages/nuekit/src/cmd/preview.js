@@ -17,7 +17,7 @@ export async function preview(conf, opts) {
   const handler = await getServer(conf?.server)
 
   // dev server
-  const server = createServer({ port, handler }, url => getFile(dist, url))
+  const server = createServer({ port, handler }, url => getFile(dist, url, conf))
 
   const url = server.url.toString()
   console.log('Serving on', url)
@@ -26,7 +26,7 @@ export async function preview(conf, opts) {
 
 }
 
-export async function getFile(dist, url) {
+export async function getFile(dist, url, conf={}) {
 
   // favicon
   if (url == '/favicon.ico') return Bun.file(join(import.meta.dir, '../../favicon.ico'))
@@ -40,6 +40,12 @@ export async function getFile(dist, url) {
 
   const file = Bun.file(path)
   if (await file.exists()) return file
+
+  // SPA fallback for extensionless paths
+  if (!ext && conf.site?.spa) {
+    const index = Bun.file(join(dist, 'index.html'))
+    if (await index.exists()) return index
+  }
 
   // 404
   if (!ext) {

@@ -10,8 +10,8 @@ let opts
 export const api = {
 
   setup(args={}) {
-    const { route='', query=[], memory=[] } = args
-    opts = {...args, path_params: getRouteParams(route), route, query, memory }
+    const { route='', query=[], memory=[], defaults={} } = args
+    opts = {...args, path_params: getRouteParams(route), route, query, memory, defaults }
     if (window) {
       if (opts.autolink) autolink()
       addEventListener('popstate', onpopstate)
@@ -45,18 +45,53 @@ export const api = {
     }
   },
 
-  set(data, is_popstate) {
+  set(data, is_popstate, options={}) {
     const { changes, at } = getChanges(this.data, data)
 
     if (at.size) {
       save(changes)
       fire(changes)
-      if (window && !is_popstate) pushURLState(at, { ...api.data, ...changes })
+      if (window && !is_popstate) pushURLState(at, { ...api.data, ...changes }, options)
     }
   },
 
-  init() {
-    fire(getURLData(location))
+  navigate(data, options={}) {
+    api.set(data, false, options)
+    return api.data
+  },
+
+  href(values={}) {
+    const data = translate({ ...opts.defaults, ...api.data, ...values })
+    const path = opts.route ? renderPath(opts.route, data) :
+      (typeof location != 'undefined' ? location.pathname : '')
+    const search = opts.query[0] ? renderQuery(opts.query, data) : ''
+    return (path || '/') + search
+  },
+
+  init(options={}) {
+    const data = getURLData(location)
+    const defaults = { ...opts.defaults, ...options.defaults }
+    const valid = options.valid || {}
+
+    for (const key in defaults) {
+      if (data[key] == null) data[key] = defaults[key]
+    }
+
+    for (const key in valid) {
+      const allowed = valid[key]
+      if (data[key] != null && !allowed.some(val => val == data[key])) {
+        if (defaults[key] == null) delete data[key]
+        else data[key] = defaults[key]
+      }
+    }
+
+    if (options.canonical && typeof history != 'undefined' && typeof location != 'undefined') {
+      const url = api.href(data)
+      const current = location.pathname + location.search
+      if (url && url != current) history.replaceState(null, '', url)
+    }
+
+    fire(data)
   },
 
   clear() {
@@ -91,14 +126,18 @@ function translate(obj) {
   return obj
 }
 
-function pushURLState(at, data) {
+function pushURLState(at, data, options={}) {
   const search = opts.query[0] ? renderQuery(opts.query, data) : ''
+  const auto = at.has('path_params') ? 'push' : 'replace'
+  const mode = [options.history, opts.history].find(mode => mode == 'push' || mode == 'replace') || auto
 
   if (at.has('path_params')) {
-    history.pushState(true, 0, renderPath(opts.route, data) + search)
+    const url = renderPath(opts.route, data) + search
+    mode == 'push' ? history.pushState(true, 0, url) : history.replaceState(true, 0, url)
 
   } else if (at.has('query')) {
-    history.replaceState(true, 0, search || './')
+    const url = search || './'
+    mode == 'push' ? history.pushState(true, 0, url) : history.replaceState(true, 0, url)
   }
 }
 

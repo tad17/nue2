@@ -61,7 +61,9 @@ nue3 preview              # preview on default port (4000)
 nue3 preview --port 8080  # preview on specific port
 ```
 
-This serves the built files from `.dist` directory.
+This serves the built files from `.dist` directory. For SPAs, set
+`site.spa: true` in `site.yaml` so extensionless routes such as `/app/123`
+fall back to `index.html`.
 
 ### create
 

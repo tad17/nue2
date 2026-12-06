@@ -16,9 +16,15 @@ All notable changes to this fork are recorded here. The fork is based on
 - `update(data, { transition: true })` and
   `mount(..., { transition: true })` for view transitions.
 - `state.on()` returns an unsubscribe function.
+- `state.navigate()`, `state.href()`, and `state.init({ canonical, defaults,
+  valid })`; `state.setup()` accepts `defaults` and `history`.
+- `site.spa: true` serves `index.html` for extensionless routes in
+  `nue3 preview`.
 
 ### Changed
 
+- Page asset resolution now honors the site ignore list, so `@shared/server`
+  and skipped test directories no longer leak into SPA page scripts.
 - `mounted()` now receives the component root in server/fake DOM as well;
   `renderNue()` reads the rendered page from the fake document body.
 - `update()` now handles the root element directly in both browser and fake DOM.

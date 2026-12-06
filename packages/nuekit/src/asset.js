@@ -62,7 +62,9 @@ export function createAsset(file, site={}) {
 
   // list all dependencies (public method)
   async function assets() {
-    return getDeps(await config())
+    const settings = await config()
+    const exclude = [...(settings.ignore || []), ...(settings.exclude || [])]
+    return getDeps({ exclude, include: settings.include })
   }
 
   async function parse() {

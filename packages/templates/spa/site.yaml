@@ -2,6 +2,9 @@
 meta:
   title: Minimal SPA
 
+site:
+  spa: true
+
 server:
   dir: server
   reload: true

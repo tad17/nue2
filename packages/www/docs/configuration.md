@@ -20,6 +20,9 @@ site:
   # Enable view transitions between pages (default = false)
   view_transitions: true
 
+  # Serve index.html for extensionless SPA routes in `nue3 preview`
+  spa: true
+
   # Skip files/directories from processing
   # Appends to:
   #  node_modules package.json lock.yaml README.md Makefile .toml .rs .lock .lockb

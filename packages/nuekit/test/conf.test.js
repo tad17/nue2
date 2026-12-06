@@ -75,6 +75,24 @@ test('mergeData', () => {
 })
 
 
+test('page assets respect ignore', async () => {
+  const files = [
+    { path: 'index.html', text: '<!dhtml>' },
+    { path: '@shared/server/index.js', text: 'server' },
+    { path: 'test/foo.test.js', text: 'test' },
+    { path: '@shared/lib/foo.js', text: 'lib' },
+  ].map(file => {
+    const { text } = file
+    return { ...getFileInfo(file.path), text: async function() { return text } }
+  })
+
+  const conf = { ignore: ['@shared/server', 'test/'] }
+  const asset = createAsset({ path: 'index.html' }, { files, conf })
+  const assets = await asset.assets()
+
+  expect(assets.map(el => el.path)).toEqual(['@shared/lib/foo.js'])
+})
+
 test('asset data/config', async () => {
 
   const files = [

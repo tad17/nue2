@@ -138,6 +138,29 @@ state.setup({
 // Clicks on matching links automatically update state instead of page reload
 ```
 
+**defaults** - Default values for route/query properties
+
+```javascript
+state.setup({
+  route: '/gallery/:catalog/:page',
+  defaults: { catalog: '103', page: 1 }
+})
+
+// state.init({ canonical: true }) fills missing values and replaces the URL
+```
+
+**history** - URL update mode: `auto` (default), `push`, or `replace`
+
+```javascript
+state.setup({
+  query: ['page'],
+  history: 'push'
+})
+```
+
+`auto` pushes route params and replaces query params. `push` adds a history
+entry for query changes too.
+
 ### Complete configuration example
 
 ```javascript
@@ -244,6 +267,47 @@ mounted() {
 ```
 
 This is essential for SPAs to handle direct navigation to URLs with state parameters.
+
+`init()` accepts options for defaults and canonical URLs:
+
+```javascript
+state.init({
+  canonical: true,
+  defaults: { catalog: '103', page: 1 },
+  valid: { catalog: ['103', '104'] },
+})
+```
+
+- `canonical: true` replaces the URL with the resolved route/query. This is
+  useful when `/` does not match a longer route such as
+  `/gallery/:catalog/:page`.
+- `defaults` fills missing values. Values from `state.setup()` are merged
+  first; call-site defaults win.
+- `valid` maps a property to allowed values. Invalid values fall back to the
+  default (or are removed when there is no default).
+
+## state.navigate()
+
+Update several state values and the URL in one call:
+
+```javascript
+state.navigate({ catalog: '104', page: 1 })
+state.navigate({ page: 2 }, { history: 'push' })
+```
+
+Returns the current state data. `history` accepts `push`, `replace`, or `auto`
+and overrides the setup-level mode for this call.
+
+## state.href()
+
+Build a URL from state values without changing state:
+
+```javascript
+const href = state.href({ catalog: '104', page: 1 })
+// /gallery/104/1
+```
+
+Use it for `<a href>` links together with `autolink`, or for sharing/deep links.
 
 ## Storage behavior
 
