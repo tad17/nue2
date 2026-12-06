@@ -3,7 +3,7 @@
 All notable changes to this fork are recorded here. The fork is based on
 `nuejs/nue` at `eb1dead` (2025-10-23).
 
-## 3.1.0-tad17
+## 3.2.0-tad17
 
 ### Added
 
@@ -38,7 +38,7 @@ All notable changes to this fork are recorded here. The fork is based on
 
 ### Changed
 
-- Bumped the minor version to `3.1.0-tad17` so CLI output distinguishes
+- Bumped the minor version to `3.2.0-tad17` so CLI output distinguishes
   this fork's releases.
 - Dropped the `-beta-` marker from fork versions; the `-tad17` suffix remains
   the fork identifier.

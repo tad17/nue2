@@ -17,7 +17,7 @@ Canonical docs live in this repo: `packages/www/docs/`. Start with
 `server-api.md`, `template-data.md`, `nuemark-syntax.md`, `project-structure.md`.
 
 Version caution: `spa` depends on `nuekit ^2.0.0-beta.2`; the repo now ships
-`nue3-kit 3.1.0-tad17`. Verify APIs against the running version.
+`nue3-kit 3.2.0-tad17`. Verify APIs against the running version.
 
 ## 1. Mental model
 

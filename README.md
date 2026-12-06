@@ -31,7 +31,7 @@ Install the fork globally so every project uses it:
 ```sh
 cd packages/nuekit
 bun link
-nue3 -v        # nue3 3.1.0-tad17 • Bun ...
+nue3 -v        # nue3 3.2.0-tad17 • Bun ...
 ```
 
 ## Packages
