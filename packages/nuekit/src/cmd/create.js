@@ -1,30 +1,46 @@
 
-import { mkdir } from 'node:fs/promises'
+import { access } from 'node:fs/promises'
 import { join } from 'node:path'
 
 export const NAMES = 'blog full minimal spa'.split(' ')
+export const REMOTE_TEMPLATES = 'https://github.com/tad17/nue2/raw/master/packages/templates'
 
-export async function create(name, { dir, baseurl }) {
+// When running from a checkout or `bun link`, use the fork's local zips.
+export async function getDefaultTemplateDir() {
+  const dir = join(import.meta.dir, '../../../templates')
+  try {
+    await access(dir)
+    return dir
+  } catch {
+    return null
+  }
+}
 
-  if (!name) return console.log('❌ USAGE: nue create <template-name>')
+export async function create(name, { dir, baseurl } = {}) {
+
+  if (!name) {
+    console.log('Usage: nue3 create <template-name>')
+    return console.log('Choose one: ' + NAMES.join(', '))
+  }
 
   if (!NAMES.includes(name)) {
-    return console.log('❌ Choose one: ' + NAMES.join(', '))
+    return console.log('Choose one: ' + NAMES.join(', '))
   }
 
   if (await Bun.file(name).exists()) {
-    return console.log(`✨ ${name} directory already exists`)
+    return console.log(`${name} directory already exists`)
   }
 
   try {
     // load zip from local or remote
-    const zip = dir ? await getLocalZip(name, dir) : await fetchZip(name, baseurl)
+    const localDir = dir || await getDefaultTemplateDir()
+    const zip = localDir ? await getLocalZip(name, localDir) : await fetchZip(name, baseurl)
     await unzip(name, zip)
 
     // success message
     console.log(`\n🎉  "${name}" directory created. Your next steps:`)
     console.log(`   cd ${name}`)
-    console.log(`   nue\n`)
+    console.log(`   nue3\n`)
 
     return true
 
@@ -43,7 +59,7 @@ export async function getLocalZip(name, dir) {
 
 // download from github
 //
-export async function fetchZip(name, baseurl='https://github.com/nuejs/nue/raw/master/packages/templates') {
+export async function fetchZip(name, baseurl = REMOTE_TEMPLATES) {
   const url = `${baseurl}/${name}.zip`
   const resp = await fetch(url)
   if (resp.status != 200) throw new Error(`${url} not found`)

@@ -75,41 +75,44 @@ export function getArgs(argv) {
 
 const HELP = `
 Usage
-  nue [command] [options] [file_matches]
-  nue -v or --version
-  nue -h or --help
+  nue3 [command] [options] [file_matches]
+  nue3 -v or --version
+  nue3 -h or --help
 
 Commands
   serve     Start development server (default command)
   build     Build a production site
   preview   Preview the production site
-  create    Use a project starter template
+  create    Scaffold a project from a starter template
 
 Options
   -p or --port          Serve/preview the site on this port
   --serve               Open the development server in your default browser
   -n or --dry-run       Show what would be built. Does not build anything
   -s or --silent        Suppress output messages
-  -i or --init          build Nue runtime files (rare need)
+  -i or --init          Build Nue runtime files (rare need)
   --verbose             Show detailed output
   --clean               Clean output directory before building
 
 File matches
   Only build files that match the rest of the arguments. For example:
-  "nue build .ts .css" will build all TypeScript and CSS files
+  "nue3 build .ts .css" builds all TypeScript and CSS files
 
 Examples
   # serve current directory
-  nue
+  nue3
 
   # build all Markdown and CSS files
-  nue build .md .css
+  nue3 build .md .css
 
   # build with verbose output
-  nue build --verbose
+  nue3 build --verbose
 
   # preview on specific port
-  nue preview --port 8080
+  nue3 preview --port 8080
+
+  # create a project from the fork's local templates
+  nue3 create minimal path/to/nue2/packages/templates
 
   # more examples
   https://nuejs.org/docs/cli
@@ -134,7 +137,7 @@ export function printHelp() {
 
 
 function printVersion() {
-  console.log(`Nue ${ version } • Bun ${ Bun.version }`)
+  console.log(`nue3 ${ version } • Bun ${ Bun.version }`)
 }
 
 async function run(args) {

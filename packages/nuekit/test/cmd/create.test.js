@@ -1,5 +1,5 @@
 
-import { create, unzip, getLocalZip, fetchZip } from '../../src/cmd/create'
+import { create, unzip, getLocalZip, fetchZip, getDefaultTemplateDir } from '../../src/cmd/create'
 import { rm, readdir } from 'node:fs/promises'
 
 const testdir = import.meta.dirname
@@ -14,6 +14,12 @@ afterEach(async () => {
 test('getLocalZip', async () => {
   const zip = await getLocalZip('minimal', testdir)
   expect(await zip.exists()).toBeTrue()
+})
+
+test('getDefaultTemplateDir finds the fork templates', async () => {
+  const dir = await getDefaultTemplateDir()
+  expect(dir).not.toBeNull()
+  expect(await Bun.file(`${dir}/minimal.zip`).exists()).toBeTrue()
 })
 
 test.skip('fetchZip', async () => {
