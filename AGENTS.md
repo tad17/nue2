@@ -18,7 +18,7 @@ Upstream `nuejs/nue` is effectively abandoned; this fork is authoritative. `nue 
 defaults to the upstream template URL — always pass the fork's local `packages/templates`
 directory (see the `nue2-new-project` skill).
 
-Current branch: `fix-windows-paths`. Package metadata currently says
+Current branch: `master` (the former `fix-windows-paths` work was merged into it). Package metadata currently says
 `nue3-kit 3.0.0-beta-tad17`; older notes about Nue 2.x may be stale. Verify the source.
 
 ## Mental model
@@ -62,7 +62,7 @@ bun packages/nuekit/src/cli.js --help
 ## Git
 
 - `upstream` = `nuejs/nue`, `origin` = `tad17/nue2`.
-- Branch bugfixes from `master` or `fix-windows-paths`.
+- Branch bugfixes from `master`.
 
 ## Reference apps
 

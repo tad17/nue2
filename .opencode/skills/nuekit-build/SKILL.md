@@ -154,8 +154,8 @@ bun test packages/nuekit/test
 
 - `upstream` = https://github.com/nuejs/nue.git
 - `origin` = https://github.com/tad17/nue2.git
-- Current work branch: `fix-windows-paths`.
-- Start bugfix branches from `master` or `fix-windows-paths`.
+- Current work branch: `master` (former `fix-windows-paths` work is merged).
+- Start bugfix branches from `master`.
 - Pull upstream updates:
 
 ```sh

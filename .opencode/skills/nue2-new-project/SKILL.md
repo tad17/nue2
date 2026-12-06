@@ -9,7 +9,7 @@ Upstream `nuejs/nue` is effectively abandoned. This fork (`tad17/nue2`) is the
 source of truth. Do not scaffold from the default remote in `nue create`: it points at
 the upstream repository and can produce stale code.
 
-Fork location used below: `d:/projects/nue2/nue2`. Adjust if it moves.
+Fork location used below: `e:/projects/nue2/nue2`. Adjust if it moves.
 
 ## 0. Preconditions
 
@@ -17,13 +17,13 @@ Fork location used below: `d:/projects/nue2/nue2`. Adjust if it moves.
 - Link the fork's CLI once:
 
   ```sh
-  cd d:/projects/nue2/nue2/packages/nuekit
+  cd e:/projects/nue2/nue2/packages/nuekit
   bun link
   nue3 -v
   ```
 
   The bin is `nue3` (not `nue`). If `nue3` is not on PATH, run the CLI directly:
-  `bun d:/projects/nue2/nue2/packages/nuekit/src/cli.js -v`.
+  `bun e:/projects/nue2/nue2/packages/nuekit/src/cli.js -v`.
 
 - Make sure a global `nue` is not an old upstream install. Prefer `nue3` from this fork.
 - Troubleshooting: if a newer option is missing (for example `--serve`), check which
@@ -54,10 +54,10 @@ Default choice:
 Always pass the fork's local templates directory as the second argument.
 
 ```sh
-cd d:/projects
+cd e:/projects
 
 # creates ./full from the fork's full.zip
-nue3 create full d:/projects/nue2/nue2/packages/templates
+nue3 create full e:/projects/nue2/nue2/packages/templates
 
 # rename to the real project name
 Rename-Item full my-app
@@ -67,13 +67,13 @@ cd my-app
 Without a linked `nue3`:
 
 ```sh
-bun d:/projects/nue2/nue2/packages/nuekit/src/cli.js create spa d:/projects/nue2/nue2/packages/templates
+bun e:/projects/nue2/nue2/packages/nuekit/src/cli.js create spa e:/projects/nue2/nue2/packages/templates
 ```
 
 Alternative (copy the unzipped template directory, no zip step):
 
 ```sh
-Copy-Item -Recurse d:/projects/nue2/nue2/packages/templates/full d:/projects/my-app
+Copy-Item -Recurse e:/projects/nue2/nue2/packages/templates/full e:/projects/my-app
 ```
 
 Template names are fixed: `minimal`, `blog`, `spa`, `full`. The command creates a
@@ -82,7 +82,7 @@ directory with that name; rename it afterwards.
 ## 3. First run
 
 ```sh
-cd d:/projects/my-app
+cd e:/projects/my-app
 nue3              # serve, default command, http://localhost:4000
 nue3 build        # production build to .dist
 nue3 preview      # serve the built site
