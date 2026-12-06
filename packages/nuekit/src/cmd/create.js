@@ -30,7 +30,7 @@ async function pathExists(path) {
   }
 }
 
-function validateProject(name) {
+export function validateProject(name) {
   if (typeof name != 'string' || !name.trim()) {
     throw new Error('Missing project name')
   }

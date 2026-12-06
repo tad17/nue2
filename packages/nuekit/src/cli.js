@@ -102,6 +102,7 @@ Options
   --clean               Clean output directory before building
 
 Create options
+  (no arguments)        Start the interactive project wizard
   --spa                 Scaffold the SPA starter
   --mpa                 Scaffold the MPA (blog) starter
   --template <name>     minimal | blog | spa | full | mpa
@@ -124,6 +125,9 @@ Examples
 
   # preview on specific port
   nue3 preview --port 8080
+
+  # interactive wizard
+  nue3 create
 
   # create a named SPA project
   nue3 create my-app --spa
@@ -178,8 +182,53 @@ async function run(args) {
 
   // create
   if (cmd == 'create') {
-    const { create } = await import('./cmd/create')
+    const { create, NAMES } = await import('./cmd/create')
     const [ first, second ] = paths
+    const hasSelector = args.template || args.spa || args.mpa
+    const isTemplate = first && NAMES.includes(first)
+    const interactive = !hasSelector && !second && (!first || !isTemplate)
+
+    if (interactive) {
+      if (!process.stdin.isTTY) {
+        console.error('Interactive create requires a terminal. Pass a template or use --spa/--mpa.')
+        process.exitCode = 1
+        return
+      }
+
+      const { runCreateWizard } = await import('./cmd/create-wizard')
+      const plan = await runCreateWizard({
+        name: first && !isTemplate ? first : undefined,
+        dir: args.dir,
+        force: args.force,
+      })
+
+      if (!plan) {
+        process.exitCode = 1
+        return
+      }
+
+      const created = await create(plan.name, {
+        template: plan.template,
+        dir: plan.dir || args.dir,
+        force: plan.force,
+      })
+
+      if (!created) {
+        process.exitCode = 1
+        return
+      }
+
+      try {
+        const { configureProject } = await import('./cmd/create-config')
+        await configureProject(plan)
+      } catch (error) {
+        console.error(`Project created, but configuration failed: ${error.message}`)
+        process.exitCode = 1
+      }
+
+      return created
+    }
+
     const created = await create(first, {
       name: second,
       template: args.template,
