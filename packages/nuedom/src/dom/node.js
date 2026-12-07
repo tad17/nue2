@@ -338,7 +338,15 @@ export function createNode(ast, data={}, opts={}, parent) {
 
     // find component
     const comp = findComponent(ast, self)
-    if (!comp) return renderHTML(renderClientStub(ast.tag, attr_data))
+
+    // A registered custom element is native browser UI, not a missing Nue
+    // component. Render it through the normal tag path so it keeps its
+    // attributes, children and custom-element upgrade.
+    if (!comp) {
+      const is_native = typeof customElements != 'undefined' && customElements.get(ast.tag)
+      if (is_native) return renderTag({ ...ast, is_custom: false }, self)
+      return renderHTML(renderClientStub(ast.tag, attr_data))
+    }
 
     // keyed static components get a managed view boundary
     if (ast.attr?.some(a => a.name == 'key' && !a.is_data)) {
@@ -591,6 +599,18 @@ function exec(fn, self, e) {
 }
 
 function renderHTML(html) {
+  // DocumentFragment is not an Element: `frag.innerHTML = ...` is a plain
+  // property assignment in browsers and does not parse HTML. Use a template
+  // element so client stubs and `{{ html }}` render real nodes.
+  if (typeof document.createElement == 'function') {
+    const template = document.createElement('template')
+    if (template.content) {
+      template.innerHTML = html || ''
+      return template.content
+    }
+  }
+
+  // Minimal fake-DOM fallback: it serializes assigned HTML as a text node.
   const frag = document.createDocumentFragment()
   frag.innerHTML = html || ''
   return frag
