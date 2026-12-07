@@ -15,7 +15,7 @@
     },
     "packages/nuekit": {
       "name": "nue3-kit",
-      "version": "3.4.0-tad17",
+      "version": "3.4.1-tad17",
       "bin": {
         "nue3": "./src/cli.js",
       },

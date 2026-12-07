@@ -3,6 +3,24 @@
 All notable changes to this fork are recorded here. The fork is based on
 `nuejs/nue` at `eb1dead` (2025-10-23).
 
+## 3.4.1-tad17
+
+> Detailed release notes: [release-notes/3.4.1-tad17.md](release-notes/3.4.1-tad17.md)
+
+### Fixed
+
+- `renderHTML()` now uses a `<template>` element in browsers. `DocumentFragment`
+  is not an `Element`, so assigning `innerHTML` did not parse HTML; client stubs
+  and `{{ html }}` rendered empty or wrong. The fake-DOM fallback is unchanged.
+- Registered custom elements now render through the native `renderTag()` path
+  when no Nue component matches, instead of `renderClientStub()`. This preserves
+  attributes, children and browser custom-element upgrade, and avoids a
+  `nue="..."` marker. Added `packages/nuedom/test/custom-element.test.js`.
+
+### Changed
+
+- Bumped the patch version to `3.4.1-tad17`.
+
 ## 3.4.0-tad17
 
 > Detailed release notes: [release-notes/3.4.0-tad17.md](release-notes/3.4.0-tad17.md)

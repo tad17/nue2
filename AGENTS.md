@@ -4,7 +4,7 @@
 
 - Fork of `nuejs/nue`; upstream is effectively abandoned, **`master` is authoritative**.
 - Checkout root = the directory containing this file, `packages/`, and `package.json`.
-- Version: **`3.4.0-tad17`**. CLI bin: **`nue3`**. Bun: **`>= 1.4.4`** for the test scripts.
+- Version: **`3.4.1-tad17`**. CLI bin: **`nue3`**. Bun: **`>= 1.4.4`** for the test scripts.
 - Paths in this file and in `.opencode/skills` are relative to the checkout root.
   Do not hardcode drive letters or machine-specific paths.
 - Load a skill on demand from `.opencode/skills` when the task matches.
@@ -13,7 +13,7 @@
 
 - `master` is the default branch; the old `fix-windows-paths` work is merged.
 - Full suite: `bun install --frozen-lockfile && bun test --isolate`
-  → last run **531 pass, 7 skip, 0 fail** (538 tests).
+  → last run **534 pass, 7 skip, 0 fail** (541 tests).
 - CI: Ubuntu 22.04, macOS, Windows — all green. Runs were started with
   `workflow_dispatch`; GitHub push events do not currently create runs for this
   fork, so check/enable Actions in the repo settings if that changes.
@@ -41,11 +41,22 @@
   template, data layer/proxy, design strategy, view transitions, sitemap/RSS/git.
   It writes `site.yaml` and can scaffold a JSON server (`server/index.js`,
   `server/data/items.json`).
-- Bumped versions: `3.0.0` → `3.1.0` → `3.2.0` → `3.3.0-tad17` → **`3.4.0-tad17`**; dropped `-beta-`.
+- Bumped versions: `3.0.0` → `3.1.0` → `3.2.0` → `3.3.0-tad17` → `3.4.0-tad17` → **`3.4.1-tad17`**; dropped `-beta-`.
 - Added managed views (`this.mount` handles, cleanup, `onResize`/`busy`,
   update transitions), `<view>`, keyed diff and keyed static boundaries,
   `state.navigate`/`href`/canonical `init`, and `site.spa` preview fallback.
 - Removed the unused `push` command and all `nuepush` references.
+
+## What changed on 2026-12-07
+
+- Fixed `renderHTML()` to use `<template>.content`; browser client stubs and
+  `{{ html }}` now parse real HTML. The fake-DOM path keeps the old fallback.
+- Registered custom elements now render through the native `renderTag()` path
+  instead of `renderClientStub()`, preserving attributes, children and browser
+  upgrade without a `nue="..."` marker.
+- Added `packages/nuedom/test/custom-element.test.js`; full suite is now
+  **534 pass, 7 skip, 0 fail** (541 tests).
+- Bumped the patch version to `3.4.1-tad17`.
 
 ## Architecture
 
@@ -76,7 +87,7 @@ bun packages/nuekit/src/cli.js build
 bun packages/nuekit/src/cli.js preview
 
 cd packages/nuekit && bun link         # global nue3
-nue3 -v                                 # nue3 3.4.0-tad17 • Bun ...
+nue3 -v                                 # nue3 3.4.1-tad17 • Bun ...
 ```
 
 Create:
