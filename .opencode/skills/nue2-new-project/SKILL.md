@@ -31,7 +31,7 @@ command explicitly says otherwise. Do not hardcode drive letters.
 - Make sure a global `nue` is not an old upstream install. Prefer `nue3` from this fork.
 - Troubleshooting: if a newer option is missing (for example `--serve`), check which
   binary is running. `nue -v` may report `2.1.1-beta.3` (old global upstream); `nue3 -v`
-  should report `3.3.0-tad17`. If `nue3` is missing, run `bun link` in
+  should report `3.4.0-tad17`. If `nue3` is missing, run `bun link` in
   `packages/nuekit`.
 
 ## 1. Choose the starting template

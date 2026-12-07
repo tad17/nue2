@@ -6,7 +6,7 @@ description: Nue build, server, and HMR pipeline in nuekit — asset parsing, co
 # Nue build pipeline (nuekit)
 
 Current package: `packages/nuekit`, published as `nue3-kit`, bin `nue3`, version
-`3.3.0-tad17`. Older notes describe `nuekit 2.1.1-beta.3` and a global `nue`
+`3.4.0-tad17`. Older notes describe `nuekit 2.1.1-beta.3` and a global `nue`
 command — that may be a stale install, not this source tree.
 
 ## Page pipeline
