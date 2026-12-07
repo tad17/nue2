@@ -5,6 +5,8 @@ All notable changes to this fork are recorded here. The fork is based on
 
 ## 3.4.0-tad17
 
+> Detailed release notes: [release-notes/3.4.0-tad17.md](release-notes/3.4.0-tad17.md)
+
 ### Added
 
 - `this.mount()` returns a view handle with `root`, `self`, `update`, `call`,
