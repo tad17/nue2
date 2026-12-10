@@ -109,6 +109,28 @@ listeners, or focus. Keyed children keep their DOM nodes across updates:
 Without keys, children are matched by position. See
 [declarative views](#declarative-views) for component-level stable mounting.
 
+### `key` vs `:key`
+
+- `key` (plain, including `key="{ expr }"`) is **DOM identity**. It tells the
+  diff which node to move/reuse and marks a managed view boundary. It is not
+  written to HTML as an attribute.
+- `:key` is a regular **data prop named "key"** on a static component. It is not
+  a boundary key.
+
+```html
+<li :each="item in items" key="{ item.id }">{ item.name }</li>
+<item-card key="card" :key="item.id"/>
+```
+
+In the second line `key="card"` is the boundary and `:key="item.id"` is data.
+That is legal but easy to misread; prefer a different data prop name
+(`itemKey`, `id`) and pass it with `:itemKey`.
+
+> **Legacy quirk:** on `<view>`, `:key` is currently treated as the boundary key
+> (and dev mode warns). Use `key` for the view boundary and `:data` for data.
+> Do not use both `key` and `:key` on the same `<view>`: the winner becomes
+> attribute-order-dependent.
+
 
 ## Conditionals
 Control rendering with `:if`:

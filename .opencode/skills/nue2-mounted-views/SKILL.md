@@ -222,6 +222,9 @@ A static component with a plain `key` gets the same managed boundary without
 <gallery key="gallery" :catalogs/>
 ```
 
+> On `<view>`, `:key` is currently treated as the boundary key and dev mode
+> warns. Use `key` for the boundary and `:data` for data; never set both.
+
 Unkeyed static children still use the inline path. Their `mounted()` now runs
 after insertion, but the instance is re-created when the parent re-renders. Use
 `<view>` or `key` for observers/state listeners; set

@@ -8,7 +8,14 @@ const DISPOSED = Symbol('nue.disposed')
 let activeTransition
 
 function createRenderContext() {
-  return { views: new Set(), pending: [] }
+  return { views: new Set(), pending: [], warned: new Set() }
+}
+
+function warnOnce(context, key, message) {
+  const warned = context.warned || (context.warned = new Set())
+  if (warned.has(key)) return
+  warned.add(key)
+  console.warn(message)
 }
 
 function transition(fn) {
@@ -370,6 +377,12 @@ export function createNode(ast, data={}, opts={}, parent) {
       return renderView({ ...ast, is: name, is_view: true }, self)
     }
 
+    if (is_browser && 'key' in attr_data) {
+      const name = ast.is || ast.tag
+      warnOnce(context, `data-key:${name}`,
+        `[nue] component "${name}" receives a data prop named "key"; this is easy to confuse with the boundary key. Rename it (id/itemKey) or pass it via :data.`)
+    }
+
     const tag = ast.mount && ast.tag != 'template' ? ast.tag : comp.is ? comp.tag : 'div'
 
     const block = createNode(
@@ -404,6 +417,8 @@ export function createNode(ast, data={}, opts={}, parent) {
     let name = ast.is
     let key
     let transition = false
+    let has_key = false
+    let has_data_key = false
 
     if (!opts.deps?.some(c => name == (c.is || c.tag))) {
       const dynamic = self[name]
@@ -413,10 +428,23 @@ export function createNode(ast, data={}, opts={}, parent) {
     ast.attr?.forEach(a => {
       const val = a.fn ? exec(a.fn, self) : a.val
 
-      if (a.name == 'key') key = val
-      else if (a.name == 'transition') transition = a.is_data ? !!val : true
+      if (a.name == 'key') {
+        if (a.is_data) has_data_key = true
+        else has_key = true
+        key = val
+      } else if (a.name == 'transition') transition = a.is_data ? !!val : true
       else if (a.is_data) data[a.name] = val
     })
+
+    if (is_browser) {
+      if (has_data_key && has_key) {
+        warnOnce(context, `view-key-both:${name}`,
+          `[nue] <view :is="${name}"> has both key and :key; the boundary key becomes order-dependent. Use only key for the boundary.`)
+      } else if (has_data_key) {
+        warnOnce(context, `view-key:${name}`,
+          `[nue] <view :is="${name}"> uses :key as the boundary key. Use key="..." for identity; :key is for data.`)
+      }
+    }
 
     const payload = data.data && typeof data.data == 'object' ? { ...data.data } : data
     delete payload.data
