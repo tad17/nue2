@@ -31,7 +31,7 @@ Install the fork globally so every project uses it:
 ```sh
 cd packages/nuekit
 bun link
-nue3 -v        # nue3 3.3.0-tad17 • Bun ...
+nue3 -v        # nue3 3.4.1-tad17 • Bun ...
 ```
 
 ## Packages
@@ -109,6 +109,40 @@ root and avoid running two suites against the same `test_dir` at once.
   `.opencode/skills/`.
 
 See [CHANGELOG.md](CHANGELOG.md) for details.
+
+## Breaking changes (3.4.1)
+
+These changes affect apps that relied on the 3.4.0 runtime:
+
+- **`<view>` is DOM-transparent.** It is rendered as a comment placeholder and
+  replaced by the component root after mount. There is no wrapper `<div>` and no
+  `display: contents` anymore. `data-nue-view` is now on the component root:
+  replace `div[data-nue-view]` selectors with `[data-nue-view]`. Because there is
+  no wrapper, `<view>` can be used inside `ul`/`table`/`select` when the
+  component root is valid there.
+- **One teardown hook.** `onunmount()` is the component teardown hook.
+  `dispose()` on a component is deprecated and warns; `handle.dispose()` remains
+  the way to unmount a view from its parent.
+- **`key` is not serialized.** The diff key is stored on the DOM node, not
+  written as a `key="..."` attribute. Do not target `[key]` in CSS/JS.
+- **SSR escaping.** Text expressions `{ x }` and attribute values are escaped.
+  `{{ x }}` / `{{{ x }}}` remain raw HTML. Missing values in mixed attributes
+  render as empty strings instead of `undefined`.
+- **`exec()` no longer strips the word "undefined".** If a template relied on
+  that hack, use `?? ''` in the expression.
+- **SPA fallback honors `site.spa`.** The dev server no longer serves
+  `index.html` for every extensionless URL; set `site.spa: true`. Build writes
+  `404.html` for static hosts.
+- **`state.on()` listener identity.** Listeners are keyed by function reference;
+  two callbacks with identical source are independent. `renderQuery` keeps `0`
+  and `false`; defaults are visible through `state.data`; popstate re-applies the
+  last `init()` defaults/valid/canonical.
+- **Autolink** ignores external origins, `target`, `download`, `rel=external`,
+  modifier keys and non-primary buttons; route matching requires the exact
+  number of path segments.
+
+After upgrading the framework runtime, run `nue3 build --init` to refresh
+`.dist/@nue/*`; a plain `nue3 build` keeps the existing runtime bundle.
 
 ## Documentation
 
