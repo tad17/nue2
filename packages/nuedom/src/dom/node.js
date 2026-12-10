@@ -608,8 +608,7 @@ function setAttributes(el, ast, self) {
 function exec(fn, self, e) {
   try {
     if (typeof fn == 'string') fn = new Function('_', '$e', 'return ' + fn)
-    let val = fn(self, e)
-    if (typeof val == 'string') val = val.replaceAll('undefined', '')
+    const val = fn(self, e)
 
     return val == null ? '' : Number.isNaN(val) ? 'N/A' : val
   } catch (e) {

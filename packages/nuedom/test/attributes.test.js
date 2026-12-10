@@ -33,11 +33,11 @@ test('plain value', () => {
 })
 
 test('expression', () => {
-  expect(parseExpression('{ 1 + 1 }')).toBe('(1 + 1)')
+  expect(parseExpression('{ 1 + 1 }')).toBe(`((1 + 1) ?? '')`)
 })
 
 test('interpolation', () => {
-  expect(parseExpression("foo { cute('hey') } baz")).toBe(`"foo " + (_.cute('hey')) + " baz"`)
+  expect(parseExpression("foo { cute('hey') } baz")).toBe(`"foo " + ((_.cute('hey')) ?? '') + " baz"`)
 })
 
 test('class helper', () => {

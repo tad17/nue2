@@ -111,7 +111,7 @@ export function parseExpression(str, attr_name, imports) {
    if (part[0] == '[' && attr_name == 'class') {
      return parseClassHelper(part.slice(1, -1).trim(), imports)
    } else if (part[0] == '{') {
-     return `(${ addContext(part.slice(1, -1).trim(), imports) })`
+     return `((${ addContext(part.slice(1, -1).trim(), imports) }) ?? '')`
    }
    return part ? `"${part}"` : ''
 

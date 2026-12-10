@@ -37,3 +37,14 @@ test('key is not serialized as an HTML attribute', () => {
   expect(html).toInclude('<li>A</li>')
   expect(html).toInclude('<li>B</li>')
 })
+
+test('expressions preserve the word undefined in strings', () => {
+  const html = renderNue('<p>{ x }</p>', { data: { x: 'undefined behavior' } })
+  expect(html).toBe('<p>undefined behavior</p>')
+  expect(renderNue('<p>{ missing }</p>')).toBe('<p></p>')
+})
+
+test('missing values in mixed attributes render as empty', () => {
+  const html = renderNue('<div class="blue { missing }">x</div>')
+  expect(html).toBe('<div class="blue">x</div>')
+})
