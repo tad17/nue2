@@ -44,7 +44,7 @@ test('mount returns a reusable handle', () => {
     </child>
   `, { data: { target } })
 
-  expect(html).toInclude('3/true/true/10/<div>3</div>')
+  expect(html).toInclude('3/true/true/10/&lt;div&gt;3&lt;/div&gt;')
   expect(target.innerHTML).toBe('<div>3</div>')
   expect(globalThis.__cleanups).toBe(0)
 })

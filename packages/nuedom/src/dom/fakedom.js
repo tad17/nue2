@@ -37,8 +37,23 @@ function createClassList() {
   }
 }
 
+const TEXT_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;' }
+const ATTR_ESCAPES = { '&': '&amp;', '"': '&quot;', '<': '&lt;', '>': '&gt;', "'": '&#39;' }
+
+function escapeText(value) {
+  return String(value).replace(/[&<>]/g, ch => TEXT_ESCAPES[ch])
+}
+
+function escapeAttr(value) {
+  return String(value).replace(/[&"'<>]/g, ch => ATTR_ESCAPES[ch])
+}
+
 function serialize(node) {
-  if (node.nodeType == 3) return node._textContent || node.textContent
+  if (node.nodeType == 3) {
+    const text = node._textContent ?? node.textContent ?? ''
+    // Text nodes created from markup (renderHTML/innerHTML) are raw HTML.
+    return node._raw ? text : escapeText(text)
+  }
 
   // fragments
   if (node.nodeType == 11) return node.children.map(serialize).join('')
@@ -50,11 +65,11 @@ function serialize(node) {
 
   // add classList if it has classes and no class attribute already set
   if (node.classList && node.classList.length > 0 && !node.attributes.has('class')) {
-    attrs.push(`class="${node.classList.toString()}"`)
+    attrs.push(`class="${escapeAttr(node.classList.toString())}"`)
   }
 
   for (const attr of node.attributes) {
-    attrs.push(`${attr.name}="${attr.value}"`)
+    attrs.push(`${attr.name}="${escapeAttr(attr.value)}"`)
   }
 
   const attrStr = attrs.length ? ' ' + attrs.join(' ') : ''
@@ -193,7 +208,7 @@ function createElement(tag, nodeType = 1) {
     get textContent() {
       let text = ''
       for (let child of this.childNodes) {
-        text += child.textContent || ''
+        text += child.textContent ?? ''
       }
       return text
     },
@@ -206,6 +221,7 @@ function createElement(tag, nodeType = 1) {
       if (html) {
         const textNode = createNode(3)
         textNode.textContent = html
+        textNode._raw = true
         this.appendChild(textNode)
       }
     }
