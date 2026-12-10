@@ -4,8 +4,17 @@ import { parseNue } from '../compiler/document.js'
 import { createNode } from './node.js'
 
 function renderAST(ast, opts={}) {
-  mountAST(ast, opts)
-  return global.document.body.innerHTML
+  const context = opts.context || { views: new Set(), pending: [] }
+  context.views.clear()
+  context.pending.length = 0
+
+  mountAST(ast, { ...opts, context })
+
+  const html = global.document.body.innerHTML
+  context.views.clear()
+  context.pending.length = 0
+  if (typeof window != 'object') global.document = null
+  return html
 }
 
 export function renderNue(template, opts={}) {

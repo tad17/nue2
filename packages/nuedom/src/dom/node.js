@@ -5,9 +5,11 @@ import { domdiff } from './diff.js'
 
 const is_browser = typeof window == 'object'
 const DISPOSED = Symbol('nue.disposed')
-const viewHandles = new Set()
-const pendingMounted = []
 let activeTransition
+
+function createRenderContext() {
+  return { views: new Set(), pending: [] }
+}
 
 function transition(fn) {
   if (!is_browser || !document.startViewTransition) return fn()
@@ -30,6 +32,7 @@ function transition(fn) {
 export function createNode(ast, data={}, opts={}, parent) {
   const { script } = ast
   const cleanups = []
+  const context = opts.context || (opts.context = createRenderContext())
   let root
 
   function update(values, options={}) {
@@ -44,8 +47,8 @@ export function createNode(ast, data={}, opts={}, parent) {
         else domdiff(root.firstChild, next, root)
 
         fire('updated')
-        flushMounted()
-        flushViews(root)
+        flushMounted(context)
+        flushViews(root, context)
       }
     }
 
@@ -106,8 +109,8 @@ export function createNode(ast, data={}, opts={}, parent) {
     const root = frag.firstChild
     is_browser ? wrap.replaceWith(root) : wrap.appendChild(root)
     fire('mounted', root)
-    flushMounted()
-    flushViews(root)
+    flushMounted(context)
+    flushViews(root, context)
     return root
   }
 
@@ -367,7 +370,7 @@ export function createNode(ast, data={}, opts={}, parent) {
     const frag = block.render()
     block.fire('onmount', frag.firstChild)
 
-    if (is_browser) pendingMounted.push(block)
+    if (is_browser) context.pending.push(block)
     else block.fire('mounted')
 
     return frag
@@ -428,7 +431,8 @@ export function createNode(ast, data={}, opts={}, parent) {
   }
 }
 
-function mountView(wrapper, view) {
+function mountView(wrapper, view, context) {
+  const ctx = context || view.opts.context || createRenderContext()
   const ast = view.opts.deps?.find(c => view.name == (c.is || c.tag))
   if (!ast) {
     console.warn(`[nue] view component not found: "${view.name}"`)
@@ -465,7 +469,7 @@ function mountView(wrapper, view) {
     dispose: () => {
       block.dispose()
       if (wrapper._nueHandle === handle) wrapper._nueHandle = null
-      viewHandles.delete(handle)
+      ctx.views.delete(handle)
 
       const host = view.parent?.root || view.parent
       const views = host?._nueViews
@@ -476,7 +480,7 @@ function mountView(wrapper, view) {
   }
 
   wrapper._nueHandle = handle
-  viewHandles.add(handle)
+  ctx.views.add(handle)
 
   const host = view.parent?.root || view.parent
   if (host) {
@@ -487,10 +491,11 @@ function mountView(wrapper, view) {
   return handle
 }
 
-function flushMounted() {
+function flushMounted(context) {
+  if (!context) return
   const debug = is_browser && window.__NUE_DEBUG__
 
-  for (const block of pendingMounted.splice(0)) {
+  for (const block of context.pending.splice(0)) {
     const el = block.root
 
     if (el?.isConnected) {
@@ -508,8 +513,8 @@ function flushMounted() {
   }
 }
 
-function flushViews(root) {
-  if (!root) return
+function flushViews(root, context) {
+  if (!root || !context) return
 
   walk(root, el => {
     const view = el._nueView
@@ -528,11 +533,11 @@ function flushViews(root) {
       handle.view = view
       handle.update(view.data, { transition: view.transition })
     } else {
-      mountView(el, view)
+      mountView(el, view, context)
     }
   })
 
-  for (const handle of viewHandles) {
+  for (const handle of context.views) {
     if (!handle.wrapper._nueView || !handle.wrapper.parentNode) handle.dispose()
   }
 }
