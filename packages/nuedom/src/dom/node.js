@@ -33,6 +33,7 @@ export function createNode(ast, data={}, opts={}, parent) {
   const { script } = ast
   const cleanups = []
   const context = opts.context || (opts.context = createRenderContext())
+  const doc = opts.document || global.document
   let root
 
   function update(values, options={}) {
@@ -221,18 +222,18 @@ export function createNode(ast, data={}, opts={}, parent) {
 
 
   function render(_ast=ast, data=self) {
-    return _ast.text || _ast.fn ? renderText(_ast, data) :
+    return _ast.text || _ast.fn ? renderText(_ast, data, doc) :
       _ast.some ? renderIf(_ast, data) :
       _ast.for ? renderLoop(_ast, data) :
       _ast.is_view ? renderView(_ast, data) :
       _ast.is_custom ? renderComponent(_ast, data) :
       _ast.tag ? renderTag(_ast, data) :
-      createFragment()
+      createFragment(doc)
   }
 
   function renderTag(ast, self) {
-    const tag = ast.svg ? document.createElementNS('http://www.w3.org/2000/svg', ast.tag) :
-      document.createElement(ast.tag)
+    const tag = ast.svg ? doc.createElementNS('http://www.w3.org/2000/svg', ast.tag) :
+      doc.createElement(ast.tag)
 
     setAttributes(tag, ast, self)
     if (parent && ast.is_child) setAttributes(tag, parent.ast, parent.self)
@@ -261,19 +262,19 @@ export function createNode(ast, data={}, opts={}, parent) {
     ast.children?.forEach((child, i) => {
       if (child.slot) {
         // slot content from opts
-        if (opts.slot) return tag.appendChild(renderHTML(opts.slot))
+        if (opts.slot) return tag.appendChild(renderHTML(opts.slot, doc))
 
         parent?.ast.children?.forEach((node, i) => {
           tag.appendChild(render(node, parent.self))
-          addSpace(tag, node, parent.ast.children[i + 1])
+          addSpace(tag, node, parent.ast.children[i + 1], doc)
         })
       } else {
         tag.appendChild(render(child, self))
       }
-      addSpace(tag, child, ast.children[i+1])
+      addSpace(tag, child, ast.children[i+1], doc)
     })
 
-    const frag = createFragment()
+    const frag = createFragment(doc)
     frag.appendChild(tag)
     return frag
   }
@@ -291,10 +292,10 @@ export function createNode(ast, data={}, opts={}, parent) {
       }
     })
 
-    if (!child) return createFragment()
+    if (!child) return createFragment(doc)
 
     if (child.tag == 'template') {
-      const frag = createFragment()
+      const frag = createFragment(doc)
       child.children.forEach(node => {
         frag.appendChild(render(node, self))
       })
@@ -310,7 +311,7 @@ export function createNode(ast, data={}, opts={}, parent) {
     delete ast.for
 
     const items = exec(fn, self) || []
-    const frag = createFragment()
+    const frag = createFragment(doc)
     const is_template = ast.tag == 'template'
 
     items.forEach((item, i) => {
@@ -337,7 +338,7 @@ export function createNode(ast, data={}, opts={}, parent) {
 
     // render function?
     const fn = opts.fns && opts.fns[ast.tag]
-    if (fn) return renderHTML(fn({ ...attr_data, ...self }, opts))
+    if (fn) return renderHTML(fn({ ...attr_data, ...self }, opts), doc)
 
     // find component
     const comp = findComponent(ast, self)
@@ -348,7 +349,7 @@ export function createNode(ast, data={}, opts={}, parent) {
     if (!comp) {
       const is_native = typeof customElements != 'undefined' && customElements.get(ast.tag)
       if (is_native) return renderTag({ ...ast, is_custom: false }, self)
-      return renderHTML(renderClientStub(ast.tag, attr_data))
+      return renderHTML(renderClientStub(ast.tag, attr_data), doc)
     }
 
     // keyed static components get a managed view boundary
@@ -377,7 +378,7 @@ export function createNode(ast, data={}, opts={}, parent) {
   }
 
   function renderView(ast, self) {
-    const wrapper = document.createElement('div')
+    const wrapper = doc.createElement('div')
     const data = {}
     let name = ast.is
     let key
@@ -415,7 +416,7 @@ export function createNode(ast, data={}, opts={}, parent) {
       parent: self,
     }
 
-    const frag = createFragment()
+    const frag = createFragment(doc)
     frag.appendChild(wrapper)
     return frag
   }
@@ -441,7 +442,7 @@ function mountView(wrapper, view, context) {
 
   if (ast.is_custom) { ast.is = ast.tag; ast.tag = 'div'; delete ast.is_custom }
 
-  const slot = document.createElement('div')
+  const slot = (view.opts.document || global.document).createElement('div')
   wrapper.appendChild(slot)
 
   let mountedRoot
@@ -547,9 +548,9 @@ function walk(el, fn) {
   if (el.children) for (const child of el.children) walk(child, fn)
 }
 
-function renderText(ast, self) {
+function renderText(ast, self, doc) {
   const val = ast.fn ? exec(ast.fn, self) : ast.text || ''
-  return ast.html ? renderHTML(val) : document.createTextNode(val)
+  return ast.html ? renderHTML(val, doc) : doc.createTextNode(val)
 }
 
 function getAttrData(ast, self) {
@@ -603,12 +604,12 @@ function exec(fn, self, e) {
   }
 }
 
-function renderHTML(html) {
+function renderHTML(html, doc = global.document) {
   // DocumentFragment is not an Element: `frag.innerHTML = ...` is a plain
   // property assignment in browsers and does not parse HTML. Use a template
   // element so client stubs and `{{ html }}` render real nodes.
-  if (typeof document.createElement == 'function') {
-    const template = document.createElement('template')
+  if (typeof doc.createElement == 'function') {
+    const template = doc.createElement('template')
     if (template.content) {
       template.innerHTML = html || ''
       return template.content
@@ -616,7 +617,7 @@ function renderHTML(html) {
   }
 
   // Minimal fake-DOM fallback: it serializes assigned HTML as a text node.
-  const frag = document.createDocumentFragment()
+  const frag = doc.createDocumentFragment()
   frag.innerHTML = html || ''
   return frag
 }
@@ -625,13 +626,13 @@ function $concat(obj) {
   return Object.keys(obj).map(key => obj[key] ? key : '').filter(key => !!key).join(' ')
 }
 
-function createFragment() {
-  return document.createDocumentFragment()
+function createFragment(doc = global.document) {
+  return doc.createDocumentFragment()
 }
 
-function addSpace(to, child, next) {
+function addSpace(to, child, next, doc = global.document) {
   if (child.tag && next?.tag || child.fn && next?.fn) {
-    to.appendChild(document.createTextNode(' '))
+    to.appendChild(doc.createTextNode(' '))
   }
 }
 

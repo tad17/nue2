@@ -5,12 +5,13 @@ import { createNode } from './node.js'
 
 function renderAST(ast, opts={}) {
   const context = opts.context || { views: new Set(), pending: [] }
+  const document = opts.document || createDocument()
   context.views.clear()
   context.pending.length = 0
 
-  mountAST(ast, { ...opts, context })
+  mountAST(ast, { ...opts, context, document })
 
-  const html = global.document.body.innerHTML
+  const html = document.body.innerHTML
   context.views.clear()
   context.pending.length = 0
   if (typeof window != 'object') global.document = null
@@ -26,7 +27,8 @@ export function renderNue(template, opts={}) {
 }
 
 // exported for testing purposes only
-export function mountAST(ast, opts) {
+export function mountAST(ast, opts={}) {
+  const document = opts.document || createDocument()
   const dep = opts.deps?.find(c => ast.tag == (c.is || c.tag))
 
   if (ast.is_custom && (!dep && !ast.mount || ast == dep)) {
@@ -35,8 +37,8 @@ export function mountAST(ast, opts) {
     ast.tag = 'div'
   }
 
-  global.document = createDocument()
-  const node = createNode(ast, opts.data, opts)
+  global.document = document
+  const node = createNode(ast, opts.data, { ...opts, document })
   node.mount(document.body)
   return node
 }
