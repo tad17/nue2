@@ -31,7 +31,8 @@ All notable changes to this fork are recorded here. The fork is based on
   and `dispose`; supports `{ reuse, key, transition }` and a target fallback
   for repeated mounts.
 - `this.child(name)` returns a mounted view handle by name.
-- `this.cleanup(fn)` plus `onunmount`/`dispose` hooks for managed views.
+- `this.cleanup(fn)` plus the `onunmount` hook for managed views; `dispose` is
+  reserved for handles.
 - `this.onResize(fn, target?)` and `this.busy(flag)` component helpers.
 - `update(data, { transition: true })` and
   `mount(..., { transition: true })` for view transitions.

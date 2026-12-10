@@ -303,7 +303,7 @@ view.root      // component root element
 view.self      // component data and methods
 view.update(data, { transition: true })
 view.call('layout')       // imperative parent → child command
-view.dispose()            // run onunmount/dispose + cleanup, remove root
+view.dispose()            // run onunmount + cleanup, remove root
 ```
 
 ```html
@@ -354,8 +354,9 @@ counterpart of `this.mount()`:
 - `:prop` attributes become component data. `:data="{ ... }"` spreads an object.
 - `transition` wraps the mount/update in a view transition.
 - `key` allows several views of the same component in a list.
-- The wrapper uses `display: contents`, so the component root participates in
-  the parent layout.
+- `<view>` is a DOM-transparent comment anchor. After mounting, the document
+  contains only the component root (marked with `data-nue-view`); there is no
+  wrapper element and no `display: contents`.
 - `this.child('gallery')` returns the view handle with `call`, `update`, and
   `dispose`.
 

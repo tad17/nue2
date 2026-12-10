@@ -229,8 +229,8 @@ this.mount('user-profile', root, userData)
 ### Component cleanup
 
 `this.mount()` owns the view it creates. When a new view replaces it, Nue calls
-the old view's `onunmount` or `dispose` hook, runs its `this.cleanup()`
-callbacks, and removes the root:
+the old view's `onunmount` hook, runs its `this.cleanup()` callbacks, and
+removes the root (`dispose()` is reserved for handles):
 
 ```html
 <script>

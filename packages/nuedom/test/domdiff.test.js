@@ -213,6 +213,31 @@ test('keyed list reads the _nueKey expando', () => {
   expect(oldUl.children[1]).toBe(a)
 })
 
+test('keyed view placeholder keeps the mounted root', () => {
+  const root = li('A')
+  root._nueView = { name: 'g', key: 'g' }
+  root._nueKey = 'g'
+
+  const other = li('X', 'x')
+
+  const oldParent = ul()
+  oldParent.appendChild(root)
+  oldParent.appendChild(other)
+
+  const placeholder = document.createComment('nue-view:g')
+  placeholder._nueView = { name: 'g', key: 'g' }
+  placeholder._nueKey = 'g'
+
+  const newParent = ul()
+  newParent.appendChild(placeholder)
+  newParent.appendChild(li('X', 'x'))
+
+  domdiff(oldParent, newParent)
+
+  expect(oldParent.childNodes[0]).toBe(root)
+  expect(oldParent.childNodes[1]).toBe(other)
+})
+
 test('duplicate keys warn', () => {
   const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
 

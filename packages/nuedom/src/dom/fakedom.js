@@ -49,6 +49,11 @@ function escapeAttr(value) {
 }
 
 function serialize(node) {
+  if (node.nodeType == 8) {
+    const text = node._textContent ?? node.textContent ?? ''
+    return `<!--${text}-->`
+  }
+
   if (node.nodeType == 3) {
     const text = node._textContent ?? node.textContent ?? ''
     // Text nodes created from markup (renderHTML/innerHTML) are raw HTML.
@@ -91,6 +96,15 @@ function createElement(tag, nodeType = 1) {
     // methods
     appendChild(child) {
       if (!child) return child
+
+      if (child.nodeType == 11) {
+        const nodes = Array.from(child.childNodes)
+        child.childNodes.length = 0
+        child.children.length = 0
+        for (const node of nodes) this.appendChild(node)
+        return child
+      }
+
       child.parentNode = this
       this.children.push(child)
       this.childNodes.push(child)
@@ -108,6 +122,14 @@ function createElement(tag, nodeType = 1) {
     },
 
     insertBefore(child, ref) {
+      if (child?.nodeType == 11) {
+        const nodes = Array.from(child.childNodes)
+        child.childNodes.length = 0
+        child.children.length = 0
+        for (const node of nodes) this.insertBefore(node, ref)
+        return child
+      }
+
       if (child.parentNode) child.parentNode.removeChild(child)
 
       const index = ref ? this.children.indexOf(ref) : -1
@@ -123,6 +145,21 @@ function createElement(tag, nodeType = 1) {
     },
 
     replaceChild(newChild, oldChild) {
+      if (newChild?.nodeType == 11) {
+        const nodes = Array.from(newChild.childNodes)
+        newChild.childNodes.length = 0
+        newChild.children.length = 0
+
+        const index = this.children.indexOf(oldChild)
+        if (index > -1) {
+          this.children.splice(index, 1, ...nodes)
+          this.childNodes.splice(index, 1, ...nodes)
+          nodes.forEach(node => node.parentNode = this)
+          oldChild.parentNode = null
+        }
+        return oldChild
+      }
+
       const index = this.children.indexOf(oldChild)
       if (index > -1) {
         this.children[index] = newChild
@@ -241,6 +278,12 @@ export function createDocument() {
 
     createTextNode(text) {
       const node = createNode(3)
+      node.textContent = text ?? ''
+      return node
+    },
+
+    createComment(text) {
+      const node = createNode(8)
       node.textContent = text ?? ''
       return node
     },

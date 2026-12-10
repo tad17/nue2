@@ -121,8 +121,16 @@ export function createNode(ast, data={}, opts={}, parent) {
     self[DISPOSED] = true
 
     try {
-      const unmount = self.onunmount || self.dispose
-      if (typeof unmount == 'function') unmount.call(self)
+      if (typeof self.onunmount == 'function') {
+        self.onunmount.call(self)
+
+        if (typeof self.dispose == 'function') {
+          console.warn(`[nue] "${self.name || 'component'}" defines both onunmount() and dispose(); onunmount() wins — dispose() is reserved for handles.`)
+        }
+      } else if (typeof self.dispose == 'function') {
+        console.warn(`[nue] "${self.name || 'component'}" uses dispose() as a teardown hook; use onunmount() — dispose() is reserved for handles.`)
+        self.dispose.call(self)
+      }
     } finally {
       self.busy?.(false)
       cleanups.splice(0).forEach(fn => fn())
@@ -392,7 +400,6 @@ export function createNode(ast, data={}, opts={}, parent) {
   }
 
   function renderView(ast, self) {
-    const wrapper = doc.createElement('div')
     const data = {}
     let name = ast.is
     let key
@@ -416,12 +423,11 @@ export function createNode(ast, data={}, opts={}, parent) {
     delete payload.key
     delete payload.transition
 
-    setAttributes(wrapper, ast, self)
-    wrapper.setAttribute('data-nue-view', name)
-    if (key != null) wrapper._nueKey = key
-    if (wrapper.style) wrapper.style.display = 'contents'
-
-    wrapper._nueView = {
+    // A comment is a DOM-transparent boundary: it is valid in ul/table/select,
+    // creates no box, and serializes identically on the server and the client.
+    const placeholder = doc.createComment(`nue-view:${name}`)
+    placeholder._nueKey = key
+    placeholder._nueView = {
       name,
       key,
       data: payload,
@@ -431,7 +437,7 @@ export function createNode(ast, data={}, opts={}, parent) {
     }
 
     const frag = createFragment(doc)
-    frag.appendChild(wrapper)
+    frag.appendChild(placeholder)
     return frag
   }
 
@@ -446,8 +452,11 @@ export function createNode(ast, data={}, opts={}, parent) {
   }
 }
 
-function mountView(wrapper, view, context) {
+function mountView(node, view, context) {
   const ctx = context || view.opts.context || createRenderContext()
+  const parent = node.parentNode
+  if (!parent) return
+
   let ast = view.opts.deps?.find(c => view.name == (c.is || c.tag))
   if (!ast) {
     console.warn(`[nue] view component not found: "${view.name}"`)
@@ -460,24 +469,50 @@ function mountView(wrapper, view, context) {
     delete ast.is_custom
   }
 
-  const slot = (view.opts.document || global.document).createElement('div')
-  wrapper.appendChild(slot)
-
-  let mountedRoot
   const block = createNode(ast, view.data, view.opts, view.parent)
-  const run = () => { mountedRoot = block.mount(slot) }
+  const frag = block.render()
+  const roots = Array.from(frag.childNodes)
+  const root = roots.find(child => child.nodeType == 1)
+
+  if (!root) {
+    console.warn(`[nue] view "${view.name}" rendered no root`)
+    parent.removeChild(node)
+    return
+  }
+
+  if (roots.filter(child => child.nodeType == 1).length > 1) {
+    console.warn(`[nue] view "${view.name}" has multiple roots; only the first is managed`)
+  }
+
+  block.fire('onmount', root)
+
+  const run = () => {
+    for (const child of roots) parent.insertBefore(child, node)
+    parent.removeChild(node)
+    block.fire('mounted', root)
+  }
 
   view.transition ? transition(run) : run()
-  if (is_browser) focusAutofocus(mountedRoot)
+  flushMounted(ctx)
+
+  root._nueView = view
+  root._nueKey = view.key
+  root.setAttribute?.('data-nue-view', view.name)
+  if (is_browser) focusAutofocus(root)
 
   const handle = {
     name: view.name,
     key: view.key,
-    get root() { return mountedRoot },
+    get root() { return root },
+    node: root,
+    nodes: roots,
     self: block.self,
-    wrapper,
+    wrapper: root,
     view,
-    update: (data, options) => block.self.update(data, options),
+    update: (data, options) => {
+      block.self.update(data, options)
+      root.setAttribute?.('data-nue-view', view.name)
+    },
     call: (method, ...args) => {
       const fn = block.self[method]
       if (typeof fn != 'function') {
@@ -488,7 +523,14 @@ function mountView(wrapper, view, context) {
     },
     dispose: () => {
       block.dispose()
-      if (wrapper._nueHandle === handle) wrapper._nueHandle = null
+
+      for (const child of roots) {
+        if (child.parentNode) child.parentNode.removeChild(child)
+      }
+
+      if (root._nueHandle === handle) root._nueHandle = null
+      delete root._nueView
+      delete root._nueKey
       ctx.views.delete(handle)
 
       const host = view.parent?.root || view.parent
@@ -499,13 +541,13 @@ function mountView(wrapper, view, context) {
     },
   }
 
-  wrapper._nueHandle = handle
+  root._nueHandle = handle
   ctx.views.add(handle)
 
   const host = view.parent?.root || view.parent
   if (host) {
     const views = host._nueViews || (host._nueViews = {})
-    views[handle.key || handle.name] = { handle, self: block.self, root: mountedRoot }
+    views[handle.key || handle.name] = { handle, self: block.self, root }
   }
 
   return handle
@@ -542,13 +584,16 @@ function flushMounted(context) {
 function flushViews(root, context) {
   if (!root || !context) return
 
-  walk(root, el => {
-    const view = el._nueView
-    if (!view) return
+  const nodes = []
+  walk(root, node => { if (node._nueView) nodes.push(node) })
 
-    let handle = el._nueHandle
+  for (const node of nodes) {
+    if (!node._nueView) continue
 
-    if (handle && handle.view === view) return
+    const view = node._nueView
+    let handle = node._nueHandle
+
+    if (handle && handle.view === view) continue
 
     if (handle && (handle.name != view.name || handle.key != view.key)) {
       handle.dispose()
@@ -559,18 +604,19 @@ function flushViews(root, context) {
       handle.view = view
       handle.update(view.data, { transition: view.transition })
     } else {
-      mountView(el, view, context)
+      mountView(node, view, context)
     }
-  })
+  }
 
   for (const handle of context.views) {
-    if (!handle.wrapper._nueView || !handle.wrapper.parentNode) handle.dispose()
+    const node = handle.node
+    if (!node?._nueView || !node.parentNode) handle.dispose()
   }
 }
 
 function walk(el, fn) {
   fn(el)
-  if (el.children) for (const child of el.children) walk(child, fn)
+  if (el.childNodes) for (const child of el.childNodes) walk(child, fn)
 }
 
 function renderText(ast, self, doc) {

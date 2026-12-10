@@ -21,7 +21,7 @@ test('renders a declarative view', () => {
   `, { data: { catalogs: [1, 2] } })
 
   expect(html).toInclude('data-nue-view="gallery"')
-  expect(html).toInclude('<article><p>2</p></article>')
+  expect(html).toInclude('<article data-nue-view="gallery"><p>2</p></article>')
 })
 
 test('view updates in place instead of remounting', () => {
@@ -124,12 +124,12 @@ test('view resolves dynamic :is from data', () => {
   `)
 
   expect(root.html).toInclude('data-nue-view="one"')
-  expect(root.html).toInclude('<article>one</article>')
+  expect(root.html).toInclude('<article data-nue-view="one">one</article>')
 
   root.click('button')
 
   expect(root.html).toInclude('data-nue-view="two"')
-  expect(root.html).toInclude('<article>two</article>')
+  expect(root.html).toInclude('<article data-nue-view="two">two</article>')
 })
 
 test('parent can call a declarative view method', () => {
@@ -163,4 +163,15 @@ test('focusAutofocus focuses the first autofocus element', () => {
 
   expect(focusAutofocus(root)).toBe(target)
   expect(focused).toBe(true)
+})
+
+test('view renders its component root without a wrapper', () => {
+  const html = renderNue(`
+    <ul><view :is="row"/></ul>
+    <li :is="row">x</li>
+  `)
+
+  expect(html).toInclude('<ul><li data-nue-view="row">x</li></ul>')
+  expect(html).not.toInclude('<div')
+  expect(html).not.toInclude('nue-view:')
 })

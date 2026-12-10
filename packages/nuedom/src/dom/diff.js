@@ -37,23 +37,6 @@ export function domdiff(prev, next) {
     return parent.replaceChild(next, prev)
   }
 
-  // <view> wrappers are opaque component boundaries: keep the mounted view
-  // and let the runtime update it after the diff
-  if (prev._nueView || next._nueView) {
-    updateAttributes(prev, next)
-
-    if (next._nueView) {
-      if (!prev._nueView) {
-        while (prev.firstChild) prev.removeChild(prev.firstChild)
-      }
-      prev._nueView = next._nueView
-      return prev
-    }
-
-    delete prev._nueView
-    while (prev.firstChild) prev.removeChild(prev.firstChild)
-  }
-
   updateAttributes(prev, next)
   const kids = Array.from(next.childNodes)
   const elements = kids.filter(kid => kid.nodeType == 1)
@@ -64,6 +47,14 @@ export function domdiff(prev, next) {
 
 function getKey(node) {
   return node._nueKey ?? node.getAttribute?.('key')
+}
+
+function isViewPlaceholder(node) {
+  return node?.nodeType == 8 && node._nueView
+}
+
+function sameView(a, b) {
+  return a && b && a.name == b.name && a.key == b.key
 }
 
 function updateAttributes(prev, next) {
@@ -88,7 +79,13 @@ function diffChildren(prev, kids) {
     const kid = kids[i]
     if (!prevKid) prev.appendChild(kid)
     else if (!kid) prev.removeChild(prevKids[i])
-    else domdiff(prevKid, kid, prev)
+    else if (isViewPlaceholder(kid) && sameView(prevKid._nueView, kid._nueView)) {
+      // The placeholder is a render-time proxy for the mounted view root.
+      prevKid._nueView = kid._nueView
+    } else if (prevKid._nueView && !isViewPlaceholder(kid)) {
+      // The old view root no longer has a matching placeholder.
+      prev.replaceChild(kid, prevKid)
+    } else domdiff(prevKid, kid, prev)
   }
 }
 
@@ -106,6 +103,22 @@ function diffChildrenByKey(prev, kids) {
   let ref = prev.firstChild
 
   for (const kid of kids) {
+    if (isViewPlaceholder(kid)) {
+      const key = getKey(kid)
+      const prevKid = keyMap.get(key)
+
+      if (prevKid?._nueView && sameView(prevKid._nueView, kid._nueView)) {
+        used.add(prevKid)
+        prevKid._nueView = kid._nueView
+
+        if (prevKid === ref) ref = prevKid.nextSibling
+        else prev.insertBefore(prevKid, ref)
+      } else {
+        prev.insertBefore(kid, ref)
+      }
+      continue
+    }
+
     if (kid.nodeType != 1) {
       if (ref && ref.nodeType == kid.nodeType && ref.textContent == kid.textContent) {
         used.add(ref)

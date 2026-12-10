@@ -206,9 +206,11 @@ For a dynamic component boundary, prefer the declarative `<view>`:
 <view :is="gallery" :catalogs :transition/>
 ```
 
-`<view>` renders a stable `display: contents` wrapper. The runtime mounts the
-component after insertion, updates it in place when data changes, disposes it
-when the wrapper is removed, and registers a handle for `this.child('gallery')`.
+`<view>` is a DOM-transparent comment anchor. The runtime mounts the component
+after insertion, updates it in place when data changes, disposes it when the
+view is removed, and registers a handle for `this.child('gallery')`. After
+mounting, the document contains only the component root (marked with
+`data-nue-view`) — no wrapper element.
 It is the safest way to keep an observer/state-heavy child alive across parent
 updates. `:is` can be a static component name or a data property resolving to
 one (`<view :is="viewName"/>`).
@@ -260,9 +262,9 @@ onunmount() {
 }
 ```
 
-- `this.mount()` calls the old view's `onunmount` (or `dispose`) when it
-  replaces or disposes it, then runs every `this.cleanup(fn)` callback and
-  removes the root.
+- `this.mount()` calls the old view's `onunmount` when it replaces or disposes
+  it, then runs every `this.cleanup(fn)` callback and removes the root.
+  `dispose()` is reserved for handles.
 - `state.on()` returns an unsubscribe function. Register it with
   `this.cleanup(off)`, or call it from `onunmount`.
 - `this.onResize(fn, target?)` sets up a `ResizeObserver` and registers its
