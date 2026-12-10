@@ -81,7 +81,7 @@ test.skip('back button', () => {
 
   state.setup({ route: '/app/:view/:id', query: ['expand'] })
 
-  expect(state.data).toEqual({ view: 'users', id: 123, expand: 'true' })
+  expect(state.data).toEqual({ view: 'users', id: 123, expand: true })
 
   // simulate popstate with valid history state
   location.pathname = '/app/users/126'

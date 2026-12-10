@@ -1,5 +1,5 @@
 
-import { getPathData, getQueryData, renderPath, renderQuery, api, state } from '../src/state.js'
+import { getPathData, getQueryData, renderPath, renderQuery, api, state, canAutolink } from '../src/state.js'
 
 beforeAll(() => global.window = null)
 
@@ -7,9 +7,10 @@ describe('internal methods', () => {
 
   test('get path data', () => {
     const route = '/app/:type/:id'
-    expect(getPathData(route, '/app/leads/389/bang')).toEqual({ type: 'leads', id: '389' })
+    expect(getPathData(route, '/app/leads/389/bang')).toBeUndefined()
     expect(getPathData(route, '/app/users/89')).toEqual({ type: 'users', id: '89' })
     expect(getPathData(route, '/admin/users')).toBeUndefined()
+    expect(getPathData('', '/app/users')).toBeUndefined()
   })
 
 
@@ -36,6 +37,35 @@ describe('internal methods', () => {
     expect(renderQuery(['flag'], { flag: false })).toBe('?flag=false')
   })
 
+})
+
+describe('autolink guards', () => {
+  beforeAll(() => { global.location = { origin: 'https://app.test' } })
+
+  const link = (extra = {}) => ({ pathname: '/x', origin: 'https://app.test', ...extra })
+
+  test('plain same-origin link', () => {
+    expect(canAutolink(link(), { button: 0 })).toBe(true)
+  })
+
+  test('external origin', () => {
+    expect(canAutolink(link({ origin: 'https://evil.test' }), { button: 0 })).toBe(false)
+  })
+
+  test('target and download', () => {
+    expect(canAutolink(link({ target: '_blank' }), { button: 0 })).toBe(false)
+    expect(canAutolink(link({ target: '_self' }), { button: 0 })).toBe(true)
+    expect(canAutolink(link({ hasAttribute: () => true }), { button: 0 })).toBe(false)
+    expect(canAutolink(link({ rel: 'nofollow external' }), { button: 0 })).toBe(false)
+  })
+
+  test('modifier keys and non-primary buttons', () => {
+    for (const key of ['metaKey', 'ctrlKey', 'shiftKey', 'altKey']) {
+      expect(canAutolink(link(), { button: 0, [key]: true })).toBe(false)
+    }
+    expect(canAutolink(link(), { button: 1 })).toBe(false)
+    expect(canAutolink(link(), { button: 0, defaultPrevented: true })).toBe(false)
+  })
 })
 
 describe('event emitting', () => {

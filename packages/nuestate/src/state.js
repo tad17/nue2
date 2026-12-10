@@ -6,6 +6,7 @@ const CONTEXTS = ['path_params', 'query', 'session', 'local', 'emit_only', 'memo
 let memory = {}
 let fns = []
 let opts
+let autolinkOff
 
 export const api = {
 
@@ -13,8 +14,10 @@ export const api = {
     const { route='', query=[], memory=[], defaults={} } = args
     opts = {...args, path_params: getRouteParams(route), route, query, memory, defaults }
     if (window) {
-      if (opts.autolink) autolink()
-      addEventListener('popstate', onpopstate)
+      autolinkOff?.()
+      autolinkOff = opts.autolink ? autolink() : null
+      globalThis.removeEventListener?.('popstate', onpopstate)
+      globalThis.addEventListener?.('popstate', onpopstate)
     }
   },
 
@@ -105,6 +108,11 @@ export const api = {
   clear() {
     memory = {}
     fns = []
+    if (window) {
+      autolinkOff?.()
+      autolinkOff = null
+      globalThis.removeEventListener?.('popstate', onpopstate)
+    }
   },
 }
 
@@ -155,15 +163,29 @@ function onpopstate() {
 
 
 // start automatic linking
-function autolink(root=document) {
+export function canAutolink(link, e={}) {
+  if (e.defaultPrevented) return false
+  if (e.button != null && e.button !== 0) return false
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return false
+  if (link.target && link.target != '_self') return false
+  if (link.hasAttribute?.('download')) return false
+  if (link.rel?.split(/\s+/).includes('external')) return false
+  if (link.origin && link.origin != location.origin) return false
+  return true
+}
 
-  // clicks
-  root.addEventListener('click', e => {
-    const link = e.target.closest('a[href]')
-    if (!link || e.defaultPrevented || e.metaKey || e.ctrlKey || !getPathData(opts.route, link.pathname)) return
+function autolink(root=document) {
+  const handler = e => {
+    const link = e.target?.closest?.('a[href]')
+    if (!link || !canAutolink(link, e)) return
+    if (!getPathData(opts.route, link.pathname)) return
+
     api.set(getURLData(link))
     e.preventDefault()
-  })
+  }
+
+  root.addEventListener('click', handler)
+  return () => root.removeEventListener?.('click', handler)
 }
 
 function getChanges(orig, data) {
@@ -216,8 +238,12 @@ function getRouteParams(route) {
 }
 
 export function getPathData(route, pathname) {
+  if (!route) return
+
   const tokens = route.split('/')
   const els = pathname.split('/')
+  if (tokens.length != els.length) return
+
   const data = {}
 
   for (let i = 1; i < tokens.length; i++) {
