@@ -33,7 +33,7 @@ export function createNode(ast, data={}, opts={}, parent) {
   const { script } = ast
   const cleanups = []
   const context = opts.context || (opts.context = createRenderContext())
-  const doc = opts.document || global.document
+  const doc = opts.document || globalThis.document
   let root
 
   function update(values, options={}) {
@@ -680,7 +680,7 @@ function exec(fn, self, e) {
   }
 }
 
-function renderHTML(html, doc = global.document) {
+function renderHTML(html, doc = globalThis.document) {
   // DocumentFragment is not an Element: `frag.innerHTML = ...` is a plain
   // property assignment in browsers and does not parse HTML. Use a template
   // element so client stubs and `{{ html }}` render real nodes.
@@ -702,11 +702,11 @@ function $concat(obj) {
   return Object.keys(obj).map(key => obj[key] ? key : '').filter(key => !!key).join(' ')
 }
 
-function createFragment(doc = global.document) {
+function createFragment(doc = globalThis.document) {
   return doc.createDocumentFragment()
 }
 
-function addSpace(to, child, next, doc = global.document) {
+function addSpace(to, child, next, doc = globalThis.document) {
   if (child.tag && next?.tag || child.fn && next?.fn) {
     to.appendChild(doc.createTextNode(' '))
   }

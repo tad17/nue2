@@ -14,7 +14,7 @@ function renderAST(ast, opts={}) {
   const html = document.body.innerHTML
   context.views.clear()
   context.pending.length = 0
-  if (typeof window != 'object') global.document = null
+  if (typeof window != 'object') globalThis.document = null
   return html
 }
 
@@ -37,7 +37,7 @@ export function mountAST(ast, opts={}) {
     ast.tag = 'div'
   }
 
-  global.document = document
+  globalThis.document = document
   const node = createNode(ast, opts.data, { ...opts, document })
   node.mount(document.body)
   return node
