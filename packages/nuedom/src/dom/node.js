@@ -169,14 +169,17 @@ export function createNode(ast, data={}, opts={}, parent) {
       }
     }
 
-    const ast = opts.deps?.find(c => name == (c.is || c.tag))
+    let ast = opts.deps?.find(c => name == (c.is || c.tag))
     if (!ast) {
       console.warn(`[nue] component not found: "${name}"`)
       return
     }
 
-    // convert to <div> (TODO: do this at compile time)
-    if (ast.is_custom) { ast.is = ast.tag; ast.tag = 'div'; delete ast.is_custom }
+    // Convert to <div> without mutating the shared component definition.
+    if (ast.is_custom) {
+      ast = { ...ast, is: ast.tag, tag: 'div' }
+      delete ast.is_custom
+    }
 
     const block = createNode(ast, data, opts, self)
     let mountedRoot
@@ -434,13 +437,17 @@ export function createNode(ast, data={}, opts={}, parent) {
 
 function mountView(wrapper, view, context) {
   const ctx = context || view.opts.context || createRenderContext()
-  const ast = view.opts.deps?.find(c => view.name == (c.is || c.tag))
+  let ast = view.opts.deps?.find(c => view.name == (c.is || c.tag))
   if (!ast) {
     console.warn(`[nue] view component not found: "${view.name}"`)
     return
   }
 
-  if (ast.is_custom) { ast.is = ast.tag; ast.tag = 'div'; delete ast.is_custom }
+  // Convert to <div> without mutating the shared component definition.
+  if (ast.is_custom) {
+    ast = { ...ast, is: ast.tag, tag: 'div' }
+    delete ast.is_custom
+  }
 
   const slot = (view.opts.document || global.document).createElement('div')
   wrapper.appendChild(slot)
