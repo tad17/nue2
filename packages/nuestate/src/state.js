@@ -19,7 +19,9 @@ export const api = {
   },
 
   get data() {
-    return translate(!window ? memory : {
+    const defaults = opts?.defaults || {}
+    return translate(!window ? { ...defaults, ...memory } : {
+      ...defaults,
       ...getStoreData(sessionStorage),
       ...getStoreData(localStorage),
       ...getURLData(location),
@@ -29,8 +31,9 @@ export const api = {
 
   on(names, fn) {
     const i = getFnIndex(names, fn)
-    const j = i >= 0 ? i : getFnSourceIndex(names, fn)
-    fns[j >= 0 ? j : fns.length] = { names, fn }
+    const entry = { names, fn }
+    if (i >= 0) fns[i] = entry
+    else fns.push(entry)
     return () => api.off(names, fn)
   },
 
@@ -69,9 +72,14 @@ export const api = {
   },
 
   init(options={}) {
+    opts ||= {}
+    if (options.defaults) opts.defaults = { ...opts.defaults, ...options.defaults }
+    if (options.valid) opts.valid = { ...opts.valid, ...options.valid }
+    if (options.canonical != null) opts.canonical = options.canonical
+
     const data = getURLData(location)
-    const defaults = { ...opts.defaults, ...options.defaults }
-    const valid = options.valid || {}
+    const defaults = opts.defaults || {}
+    const valid = opts.valid || {}
 
     for (const key in defaults) {
       if (data[key] == null) data[key] = defaults[key]
@@ -85,7 +93,7 @@ export const api = {
       }
     }
 
-    if (options.canonical && typeof history != 'undefined' && typeof location != 'undefined') {
+    if (opts.canonical && typeof history != 'undefined' && typeof location != 'undefined') {
       const url = api.href(data)
       const current = location.pathname + location.search
       if (url && url != current) history.replaceState(null, '', url)
@@ -141,8 +149,8 @@ function pushURLState(at, data, options={}) {
   }
 }
 
-function onpopstate({ state }) {
-  state ? api.set(getURLData(location), true) : api.init()
+function onpopstate() {
+  api.init()
 }
 
 
@@ -203,10 +211,6 @@ function getFnIndex(names, fn) {
   return fns.findIndex(el => el.names == names && el.fn === fn)
 }
 
-function getFnSourceIndex(names, fn) {
-  return fns.findIndex(el => el.names == names && el.fn.toString() == fn.toString())
-}
-
 function getRouteParams(route) {
   return route.split('/').filter(el => el[0] == ':').map(el => el.slice(1))
 }
@@ -255,7 +259,7 @@ export function renderQuery(params, data={}) {
 
   params.forEach(function(key) {
     const val = data[key]
-    if (val) query_data[key] = val
+    if (val !== undefined && val !== null && val !== '') query_data[key] = val
   })
 
   const query = new URLSearchParams(query_data)

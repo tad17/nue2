@@ -32,6 +32,8 @@ describe('internal methods', () => {
     const data = { q: 'john', start: 10, foo: 1 }
     expect(renderQuery(['q', 'start'], data)).toBe('?q=john&start=10')
     expect(renderQuery([], data)).toBe('')
+    expect(renderQuery(['page'], { page: 0 })).toBe('?page=0')
+    expect(renderQuery(['flag'], { flag: false })).toBe('?flag=false')
   })
 
 })
@@ -82,6 +84,36 @@ describe('event emitting', () => {
     expect(count).toBe(1)
   })
 
+  test('same-source listeners are independent', () => {
+    api.setup({ memory: ['foo'] })
+
+    let first = 0
+    let second = 0
+    const off = api.on('foo', () => first++)
+    api.on('foo', () => second++)
+
+    api.set({ foo: 1 })
+    expect([first, second]).toEqual([1, 1])
+
+    off()
+    api.set({ foo: 2 })
+    expect([first, second]).toEqual([1, 2])
+  })
+
+  test('data includes setup defaults', () => {
+    api.setup({ query: ['page'], defaults: { page: 1 } })
+    expect(api.data.page).toBe(1)
+  })
+
+  test('init call-site defaults are visible in state', () => {
+    api.setup({})
+    global.location = { pathname: '/app', search: '' }
+
+    api.init({ defaults: { page: 1 } })
+
+    expect(api.data.page).toBe(1)
+  })
+
   test('duplicates', () => {
     api.setup({ memory: ['foo'] })
 
@@ -93,7 +125,7 @@ describe('event emitting', () => {
     api.set({ foo: true })
     api.set({ foo: true })
 
-    expect(count).toBe(2)
+    expect(count).toBe(3)
   })
 
   test('emit', () => {

@@ -208,7 +208,7 @@ state.on('search filter page', (changes) => {
 })
 ```
 
-**Note:** `state.on()` replaces a previous listener with the same property names and the same function source. Use the returned unsubscribe function when a view is disposed.
+**Note:** `state.on()` replaces a previous registration only when the same function reference is registered for the same property names. Distinct callbacks with identical source are independent; the returned unsubscribe function removes exactly that registration.
 
 ### Callback parameter
 
