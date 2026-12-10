@@ -37,6 +37,7 @@ export function createNode(ast, data={}, opts={}, parent) {
   let root
 
   function update(values, options={}) {
+    if (self[DISPOSED]) return
     if (values) Object.assign(self, values)
 
     const run = () => {
