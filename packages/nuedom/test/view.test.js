@@ -1,4 +1,5 @@
 import { renderNue } from '../src/dom/render.js'
+import { focusAutofocus } from '../src/dom/node.js'
 import { clickable } from './event.util.js'
 
 beforeEach(() => {
@@ -153,4 +154,13 @@ test('parent can call a declarative view method', () => {
 
   root.click('button')
   expect(globalThis.__ping).toBe(1)
+})
+
+test('focusAutofocus focuses the first autofocus element', () => {
+  let focused = false
+  const target = { focus: () => { focused = true } }
+  const root = { querySelector: selector => selector == '[autofocus]' ? target : null }
+
+  expect(focusAutofocus(root)).toBe(target)
+  expect(focused).toBe(true)
 })

@@ -468,6 +468,7 @@ function mountView(wrapper, view, context) {
   const run = () => { mountedRoot = block.mount(slot) }
 
   view.transition ? transition(run) : run()
+  if (is_browser) focusAutofocus(mountedRoot)
 
   const handle = {
     name: view.name,
@@ -508,6 +509,12 @@ function mountView(wrapper, view, context) {
   }
 
   return handle
+}
+
+export function focusAutofocus(root) {
+  const target = root?.querySelector?.('[autofocus]')
+  target?.focus?.()
+  return target
 }
 
 function flushMounted(context) {
