@@ -372,6 +372,16 @@ export function createNode(ast, data={}, opts={}, parent) {
     )
     block.name = ast.is || ast.tag
 
+    if (is_browser) {
+      const warned = context.warned || (context.warned = new Set())
+      const name = block.name
+
+      if (!warned.has(name) && (block.self.mounted || block.self.onunmount || block.self.dispose)) {
+        warned.add(name)
+        console.warn(`[nue] "${name}" is a static component with mounted/cleanup; use <view> or key to keep its lifecycle across parent re-renders.`)
+      }
+    }
+
     const frag = block.render()
     block.fire('onmount', frag.firstChild)
 

@@ -23,6 +23,15 @@ export async function build(site, args) {
   const start = performance.now()
   await buildAll(subset, { ...args, dist })
 
+  // SPA static-hosting fallback
+  if (!paths.length && conf.site?.spa) {
+    const index = Bun.file(join(dist, 'index.html'))
+    const notfound = Bun.file(join(dist, '404.html'))
+    if (await index.exists() && !(await notfound.exists())) {
+      await writeFile(join(dist, '404.html'), await index.text())
+    }
+  }
+
   // sitemap.xml
   if (!paths.length && conf.sitemap?.enabled) {
     const xml = await generateSitemap(assets, conf)

@@ -34,8 +34,14 @@ test('onServe /test', async () => {
 
 test('onServe /app/users', async () => {
   const spa = { path: 'app/index.html', render() { return { html: 'hey' }} }
-  const result = await onServe('/app/users', [ spa ])
+  const result = await onServe('/app/users', [ spa ], { conf: { site: { spa: true } } })
   expect(result).toBe('hey')
+})
+
+test('onServe SPA fallback requires site.spa', async () => {
+  const spa = { path: 'app/index.html', render() { return { html: 'hey' }} }
+  const result = await onServe('/app/users', [ spa ], {})
+  expect(result).toBeNull()
 })
 
 test('onServe 404.html', async () => {

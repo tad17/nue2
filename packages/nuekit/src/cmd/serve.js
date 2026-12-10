@@ -95,7 +95,7 @@ export async function onServe(url, assets, opts={}) {
   }
 
   // SPA entry page
-  if (!ext) {
+  if (!ext && conf.site?.spa) {
     const app = url.split('/')[1]
     const spa = assets.find(asset => ['index.html', `${app}/index.html`].includes(asset.path))
     if (spa) return (await spa.render()).html
