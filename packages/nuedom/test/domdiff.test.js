@@ -164,6 +164,71 @@ test('keyed list reorder keeps node identity', () => {
   expect(oldUl.children[1]).toBe(a)
 })
 
+test('keyed list preserves whitespace text nodes', () => {
+  const a = li('A', '1')
+  const b = li('B', '2')
+
+  const oldUl = ul()
+  oldUl.appendChild(text(' '))
+  oldUl.appendChild(a)
+  oldUl.appendChild(text(' '))
+  oldUl.appendChild(b)
+
+  const newUl = ul()
+  newUl.appendChild(text(' '))
+  newUl.appendChild(li('B', '2'))
+  newUl.appendChild(text(' '))
+  newUl.appendChild(li('A', '1'))
+
+  domdiff(oldUl, newUl)
+
+  expect(oldUl.childNodes.length).toBe(4)
+  expect(oldUl.childNodes[0].nodeType).toBe(3)
+  expect(oldUl.childNodes[1]).toBe(b)
+  expect(oldUl.childNodes[2].nodeType).toBe(3)
+  expect(oldUl.childNodes[3]).toBe(a)
+})
+
+test('keyed list reads the _nueKey expando', () => {
+  const a = li('A')
+  const b = li('B')
+  a._nueKey = '1'
+  b._nueKey = '2'
+
+  const oldUl = ul()
+  oldUl.appendChild(a)
+  oldUl.appendChild(b)
+
+  const newUl = ul()
+  const nextB = li('B')
+  const nextA = li('A')
+  nextB._nueKey = '2'
+  nextA._nueKey = '1'
+  newUl.appendChild(nextB)
+  newUl.appendChild(nextA)
+
+  domdiff(oldUl, newUl)
+
+  expect(oldUl.children[0]).toBe(b)
+  expect(oldUl.children[1]).toBe(a)
+})
+
+test('duplicate keys warn', () => {
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+
+  const oldUl = ul()
+  oldUl.appendChild(li('A', '1'))
+
+  const newUl = ul()
+  newUl.appendChild(li('A', '1'))
+  newUl.appendChild(li('B', '1'))
+
+  domdiff(oldUl, newUl)
+
+  expect(warn).toHaveBeenCalled()
+  warn.mockRestore()
+})
+
 test('keyed list with whitespace keeps element nodes', () => {
   const a = li('A', '1')
   const b = li('B', '2')
@@ -182,8 +247,9 @@ test('keyed list with whitespace keeps element nodes', () => {
 
   domdiff(oldUl, newUl)
 
-  expect(oldUl.children[0]).toBe(b)
-  expect(oldUl.children[1]).toBe(a)
+  const elements = oldUl.childNodes.filter(node => node.nodeType == 1)
+  expect(elements[0]).toBe(b)
+  expect(elements[1]).toBe(a)
 })
 
 test('keyed list addition keeps existing nodes', () => {

@@ -30,3 +30,10 @@ test('fake DOM distinguishes text nodes from raw markup', () => {
   p.innerHTML = '<b>'
   expect(p.innerHTML).toBe('<b>')
 })
+
+test('key is not serialized as an HTML attribute', () => {
+  const html = renderNue('<ul><li key="a">A</li><li key="b">B</li></ul>')
+  expect(html).not.toInclude('key=')
+  expect(html).toInclude('<li>A</li>')
+  expect(html).toInclude('<li>B</li>')
+})

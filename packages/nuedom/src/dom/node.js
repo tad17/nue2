@@ -408,7 +408,7 @@ export function createNode(ast, data={}, opts={}, parent) {
 
     setAttributes(wrapper, ast, self)
     wrapper.setAttribute('data-nue-view', name)
-    if (key != null) wrapper.setAttribute('key', key)
+    if (key != null) wrapper._nueKey = key
     if (wrapper.style) wrapper.style.display = 'contents'
 
     wrapper._nueView = {
@@ -582,6 +582,12 @@ function setAttributes(el, ast, self) {
     if (a.is_data) return
     let { name, val, fn } = a
     if (fn) val = exec(fn, { ...self, $concat })
+
+    // key is diff metadata, not an HTML attribute
+    if (name == 'key') {
+      el._nueKey = val
+      return
+    }
 
     if (a.is_var) {
       vars.push({ name, val })

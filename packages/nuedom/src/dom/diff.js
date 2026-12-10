@@ -57,12 +57,19 @@ export function domdiff(prev, next) {
   updateAttributes(prev, next)
   const kids = Array.from(next.childNodes)
   const elements = kids.filter(kid => kid.nodeType == 1)
-  const keyed = elements.length && elements.every(kid => kid.getAttribute?.('key') != null)
+  const keyed = elements.length && elements.every(kid => getKey(kid) != null)
   keyed ? diffChildrenByKey(prev, kids) : diffChildren(prev, kids)
   return prev
 }
 
+function getKey(node) {
+  return node._nueKey ?? node.getAttribute?.('key')
+}
+
 function updateAttributes(prev, next) {
+  if (next._nueKey !== undefined) prev._nueKey = next._nueKey
+  else delete prev._nueKey
+
   for (let attr of next.attributes) {
     if (prev.getAttribute(attr.name) != attr.value)
       prev.setAttribute(attr.name, attr.value)
@@ -88,9 +95,10 @@ function diffChildren(prev, kids) {
 function diffChildrenByKey(prev, kids) {
   const prevKids = Array.from(prev.childNodes)
   const keyMap = new Map()
+  const seen = new Set()
 
   for (const kid of prevKids) {
-    const key = kid.getAttribute?.('key')
+    const key = getKey(kid)
     if (key != null) keyMap.set(key, kid)
   }
 
@@ -98,9 +106,23 @@ function diffChildrenByKey(prev, kids) {
   let ref = prev.firstChild
 
   for (const kid of kids) {
-    if (kid.nodeType != 1) continue
+    if (kid.nodeType != 1) {
+      if (ref && ref.nodeType == kid.nodeType && ref.textContent == kid.textContent) {
+        used.add(ref)
+        ref = ref.nextSibling
+      } else {
+        prev.insertBefore(kid, ref)
+      }
+      continue
+    }
 
-    const key = kid.getAttribute('key')
+    const key = getKey(kid)
+
+    if (key != null) {
+      if (seen.has(key)) console.warn(`[nue] duplicate key: "${key}"`)
+      seen.add(key)
+    }
+
     const prevKid = keyMap.get(key)
     let node
 
